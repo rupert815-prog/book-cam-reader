@@ -228,6 +228,7 @@
 
   .settings { display: flex; flex-direction: column; gap: 16px; }
   .field { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 700; }
+  .field[hidden] { display: none; }
   .field .field-top { display: flex; justify-content: space-between; align-items: baseline; }
   .field b { color: var(--accent); font-weight: 800; }
   select {
@@ -350,13 +351,24 @@
         </label>
         <label class="field">
           <span>읽어 주는 목소리</span>
+          <select id="ttsModeSelect">
+            <option value="gemini">Gemini 구연 목소리 (추천)</option>
+            <option value="browser">폰 기본 음성</option>
+          </select>
+        </label>
+        <label class="field" id="ttsVoiceField">
+          <span>구연가 목소리</span>
+          <select id="ttsVoiceSelect"></select>
+        </label>
+        <label class="field" id="browserVoiceField">
+          <span>폰 기본 음성</span>
           <select id="voiceSelect"><option value="">자동 (추천)</option></select>
         </label>
         <label class="field">
           <span class="field-top"><span>말하기 속도</span><b id="rateVal">0.95×</b></span>
           <input type="range" id="rateRange" min="0.7" max="1.2" step="0.05" value="0.95">
         </label>
-        <p class="hint">자동 인식은 쪽을 넘겨 화면이 크게 바뀐 뒤 <b>1.5초</b> 동안 가만히 있으면 사진을 찍어 읽어요. 목소리는 브라우저 내장 음성(ko-KR)이라 무료예요. 이 파일 하나로 서버 없이 동작해요.</p>
+        <p class="hint">자동 인식은 쪽을 넘겨 화면이 크게 바뀐 뒤 <b>1.5초</b> 동안 가만히 있으면 사진을 찍어 읽어요. <b>Gemini 구연 목소리</b>는 저장해 둔 API 키로 Gemini 3.8 Flash-Lite TTS를 불러 글자를 그림책 구연가 목소리로 읽어 줘요(같은 쪽은 한 번 만든 소리를 다시 써요). 구연 목소리를 못 불러오면 <b>폰 기본 음성</b>으로 자동으로 읽어 줘요. 이 파일 하나로 서버 없이 동작해요.</p>
       </div>
     </details>
   </div>
@@ -389,6 +401,27 @@
   // ─────────────────────────────────────────────
   const GEMINI_MODEL = 'gemini-2.5-flash';
   const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
+  // Gemini 구연 목소리(TTS) — 글자를 그림책 구연가 목소리로 읽어 준다 (같은 API 키 사용)
+  const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+  const TTS_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + TTS_MODEL + ':generateContent';
+  const TTS_LANG = 'ko-KR';
+  // text에는 읽을 글자만 넣는다. 말투 지시는 part의 speechMetadata.style로만 전달.
+  const TTS_STYLE = "warm, gentle children's storybook narrator; speaking slowly and expressively with a soft smile, like reading a bedtime picture book to a young child";
+  // Gemini 3.8 TTS 사전 정의 음성 중 구연에 어울리는 것들
+  const TTS_VOICES = [
+    { id: 'Sulafat', label: '따뜻한 구연가 (추천)' },
+    { id: 'Vindemiatrix', label: '부드럽고 다정한 목소리' },
+    { id: 'Aoede', label: '밝고 경쾌한 목소리' },
+    { id: 'Leda', label: '맑고 어린 목소리' },
+    { id: 'Kore', label: '또렷하고 단단한 목소리' }
+  ];
+  const TTS_DEFAULT_VOICE = 'Sulafat';
+  const TTS_TIMEOUT_MS = 45000;                // 구연 음성 응답 대기 최대 45초
+  const TTS_CACHE_MAX = 16;                    // 구연 음성 메모리 캐시 최대 개수
+  const TTS_CACHE_TTL_MS = 30 * 60 * 1000;     // 캐시 유효 시간 30분
+  const TTS_COOLDOWN_MS = 30000;               // 실패 직후엔 잠깐 기본 음성으로 바로 읽는다
+  const TTS_MODE_STORAGE = 'bcr.ttsMode';      // 'gemini' | 'browser'
+  const TTS_VOICE_STORAGE = 'bcr.ttsVoice';
   const KEY_STORAGE = 'book_cam_gemini_key';   // localStorage 키 이름 (키는 이 휴대폰에만 저장)
   const CACHE_MAX = 32;                        // 같은 쪽 결과 메모리 캐시 최대 개수
   const CACHE_TTL_MS = 10 * 60 * 1000;         // 캐시 유효 시간 10분
@@ -441,6 +474,10 @@
   const notice = $('#notice');
   const copyBtn = $('#copyBtn');
   const sensSelect = $('#sensSelect');
+  const ttsModeSelect = $('#ttsModeSelect');
+  const ttsVoiceSelect = $('#ttsVoiceSelect');
+  const ttsVoiceField = $('#ttsVoiceField');
+  const browserVoiceField = $('#browserVoiceField');
   const voiceSelect = $('#voiceSelect');
   const rateRange = $('#rateRange');
   const rateVal = $('#rateVal');
@@ -496,6 +533,16 @@
   let voices = [];
   let speakToken = 0;
 
+  // Gemini 구연 목소리(TTS) 재생 상태
+  const ttsCache = new Map();   // key → { bytes: Uint8Array, mime: string, ts: number }
+  let ttsAudio = null;          // 재사용하는 <audio> 하나 (모바일 자동 재생 잠금 해제용)
+  let ttsUrl = '';              // 현재 재생 중인 Blob URL
+  let silentUrl = '';           // 잠금 해제용 아주 짧은 무음 WAV Blob URL
+  let ttsInflight = null;       // 진행 중인 TTS fetch AbortController
+  let ttsFailUntil = 0;         // 이 시각까지는 곧바로 기본 음성으로 폴백
+  let ttsFailToastAt = 0;       // 폴백 안내 토스트는 30초에 한 번만
+  let audioUnlocked = false;
+
   // 화면 꺼짐 방지
   let wakeLock = null;
 
@@ -542,7 +589,7 @@
   function updateKeyUI() {
     const has = !!apiKey;
     keyBadge.classList.toggle('ok', has);
-    keyBadgeText.textContent = has ? 'API 키 저장됨 · 2.5 Flash' : 'API 키 없음 — 눌러서 설정';
+    keyBadgeText.textContent = has ? 'API 키 저장됨 · 2.5 Flash + 구연 음성' : 'API 키 없음 — 눌러서 설정';
     keyBadge.title = has ? 'API 키 설정 열기' : 'API 키를 넣어야 책을 읽어 줘요';
     keyTitle.textContent = has ? '🔑 API 키 설정' : '🔑 API 키 설정 — 먼저 키를 넣어 주세요';
     if (has) {
@@ -1179,7 +1226,7 @@
   }
 
   // ─────────────────────────────────────────────
-  // 읽어 주기 — 브라우저 Web Speech API (ko-KR)
+  // 읽어 주기 — Gemini 구연 목소리(기본) · 브라우저 Web Speech API(폴백)
   // ─────────────────────────────────────────────
   function splitForSpeech(text) {
     const clean = text.replace(/\s+/g, ' ').trim();
@@ -1238,19 +1285,357 @@
     else voiceSelect.value = '';
   }
 
-  function speak(text, { rate, doneStatus } = {}) {
-    if (!canSpeak) {
-      showNotice('이 브라우저는 읽어 주기(음성 합성)를 지원하지 않아요. 크롬이나 사파리 최신 버전으로 열어 주세요.');
-      setStatus('watch', '읽은 글은 아래 ‘읽은 글’에 있어요');
+  function getPlaybackRate() {
+    const r = parseFloat(LS.get('bcr.rate', '0.95'));
+    return isFinite(r) ? Math.max(0.5, Math.min(2, r)) : 0.95;
+  }
+
+  function storedTtsMode() {
+    return LS.get(TTS_MODE_STORAGE, '') === 'browser' ? 'browser' : 'gemini';
+  }
+
+  function storedTtsVoice() {
+    const v = String(LS.get(TTS_VOICE_STORAGE, '') || '');
+    return TTS_VOICES.some((x) => x.id === v) ? v : TTS_DEFAULT_VOICE;
+  }
+
+  function refreshTtsVoiceSelect() {
+    ttsVoiceSelect.innerHTML = '';
+    TTS_VOICES.forEach((v) => {
+      const o = document.createElement('option');
+      o.value = v.id;
+      o.textContent = v.label;
+      ttsVoiceSelect.appendChild(o);
+    });
+    ttsVoiceSelect.value = storedTtsVoice();
+  }
+
+  function refreshTtsModeUI() {
+    const mode = storedTtsMode();
+    ttsModeSelect.value = mode;
+    ttsVoiceField.hidden = mode !== 'gemini';
+    browserVoiceField.hidden = mode !== 'browser';
+  }
+
+  // 키가 있고 'Gemini 구연 목소리'를 골랐으면 Gemini TTS, 아니면 폰 기본 음성
+  function effectiveTtsMode(forceBrowser, retry) {
+    if (forceBrowser) return 'browser';
+    if (storedTtsMode() === 'browser') return 'browser';
+    if (!apiKey) return 'browser';
+    if (!retry && Date.now() < ttsFailUntil) return 'browser';
+    return 'gemini';
+  }
+
+  // ── Gemini TTS 요청/응답 ──
+  function buildTtsBody(text, voiceName) {
+    return {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            // Gemini 3.8 TTS는 text를 그대로 읽는다. "Say cheerfully:" 같은 지시를 넣지 말 것.
+            // 말투는 part의 speechMetadata.style로만 전달한다 (systemInstruction은 400 오류).
+            { text: text, speechMetadata: { style: TTS_STYLE } }
+          ]
+        }
+      ],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          languageCode: TTS_LANG,
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName } }
+        }
+      }
+    };
+  }
+
+  function b64ToBytes(b64) {
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    const bin = atob(clean);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function isRiffWav(bytes) {
+    return !!bytes && bytes.length > 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&   // RIFF
+      bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45;   // WAVE
+  }
+
+  // 24kHz 모노 16-bit 원시 PCM → 44바이트 WAV 헤더를 붙인다 (audio/l16 폴백)
+  function pcmToWav(bytes, sampleRate, channels, bitsPerSample) {
+    const sr = sampleRate || 24000, ch = channels || 1, bits = bitsPerSample || 16;
+    const blockAlign = ch * bits / 8;
+    const byteRate = sr * blockAlign;
+    const dataLen = bytes.length;
+    const out = new Uint8Array(44 + dataLen);
+    const dv = new DataView(out.buffer);
+    const put = (off, s) => { for (let i = 0; i < s.length; i++) out[off + i] = s.charCodeAt(i); };
+    put(0, 'RIFF');
+    dv.setUint32(4, 36 + dataLen, true);
+    put(8, 'WAVE');
+    put(12, 'fmt ');
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);                 // PCM
+    dv.setUint16(22, ch, true);
+    dv.setUint32(24, sr, true);
+    dv.setUint32(28, byteRate, true);
+    dv.setUint16(32, blockAlign, true);
+    dv.setUint16(34, bits, true);
+    put(36, 'data');
+    dv.setUint32(40, dataLen, true);
+    out.set(bytes, 44);
+    return out;
+  }
+
+  // Gemini 3.8 TTS는 unary 응답으로 완성된 WAV(audio/wav)를 준다.
+  // 혹시 헤더 없는 원시 PCM(audio/l16)이 와도 재생할 수 있게 WAV로 감싼다.
+  function normalizeSpeechAudio(bytes, mime) {
+    if (isRiffWav(bytes)) return { bytes: bytes, mime: 'audio/wav' };
+    const m = String(mime || '').toLowerCase();
+    if (/mpeg|mp3|mp4|aac|ogg|opus|webm/.test(m)) return { bytes: bytes, mime: m };
+    return { bytes: pcmToWav(bytes, 24000, 1, 16), mime: 'audio/wav' };
+  }
+
+  function pickAudioInline(data) {
+    const cands = (data && data.candidates) || [];
+    for (let i = 0; i < cands.length; i++) {
+      const parts = (cands[i] && cands[i].content && cands[i].content.parts) || [];
+      for (let j = 0; j < parts.length; j++) {
+        const p = parts[j];
+        if (!p) continue;
+        const inline = p.inlineData || p.inline_data;
+        if (inline && inline.data) {
+          return { data: String(inline.data), mime: String(inline.mimeType || inline.mime_type || 'audio/wav') };
+        }
+      }
+    }
+    return null;
+  }
+
+  async function fetchGeminiSpeech(text, voiceName, signal) {
+    let resp;
+    try {
+      resp = await fetch(TTS_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(buildTtsBody(text, voiceName)),
+        signal: signal,
+        cache: 'no-store'
+      });
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw e;
+      throw apiError('network', 'Gemini 구연 목소리에 연결하지 못했어요.');
+    }
+
+    if (resp.status !== 200) {
+      const detail = await geminiErrorDetail(resp);
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+        throw apiError('tts_auth', 'Gemini 구연 목소리를 쓸 수 없어요. (HTTP ' + resp.status + (detail ? ' ' + detail : '') + ')');
+      }
+      if (resp.status === 404) {
+        throw apiError('tts_model', 'Gemini 구연 목소리 모델(' + TTS_MODEL + ')을 찾지 못했어요.');
+      }
+      if (resp.status === 429) {
+        throw apiError('rate_limit', 'Gemini 무료 사용 한도를 잠시 넘었어요.');
+      }
+      throw apiError('upstream', 'Gemini 구연 목소리가 응답하지 않아요. (HTTP ' + resp.status + ')');
+    }
+
+    let data;
+    try { data = await resp.json(); }
+    catch { throw apiError('upstream', 'Gemini 구연 목소리 응답을 해석하지 못했어요.'); }
+
+    const inline = pickAudioInline(data);
+    if (!inline) throw apiError('empty', 'Gemini 구연 목소리가 빈 응답을 보냈어요.');
+
+    let bytes;
+    try { bytes = b64ToBytes(inline.data); }
+    catch { throw apiError('upstream', 'Gemini 구연 목소리 오디오를 풀지 못했어요.'); }
+    if (!bytes.length) throw apiError('empty', 'Gemini 구연 목소리가 빈 오디오를 보냈어요.');
+    return { bytes: bytes, mime: inline.mime };
+  }
+
+  function ttsCacheKey(text, voiceName) {
+    return voiceName + '|' + String(text || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // ── 재생 (모바일 자동 재생 규칙 대응) ──
+  function ensureTtsAudio() {
+    if (!ttsAudio) {
+      ttsAudio = new Audio();
+      ttsAudio.preload = 'auto';
+      try { ttsAudio.setAttribute('playsinline', ''); } catch {}
+    }
+    return ttsAudio;
+  }
+
+  function releaseTtsUrl() {
+    if (ttsUrl) {
+      try { URL.revokeObjectURL(ttsUrl); } catch {}
+      ttsUrl = '';
+    }
+  }
+
+  // 사용자가 화면을 누를 때(카메라 켜기·읽어 줘·다시 듣기) <audio>를 한 번 깨워 둔다.
+  // 그래야 나중에 자동 인식으로 재생할 때 모바일 브라우저가 소리를 막지 않는다.
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    const a = ensureTtsAudio();
+    try {
+      if (a.src && !a.paused && !a.ended) return;      // 지금 재생 중이면 건드리지 않는다
+      if (!silentUrl) {
+        const silent = pcmToWav(new Uint8Array(960), 24000, 1, 16);   // 20ms 무음
+        silentUrl = URL.createObjectURL(new Blob([silent], { type: 'audio/wav' }));
+      }
+      a.onended = null; a.onerror = null;
+      a.src = silentUrl;
+      const p = a.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => { audioUnlocked = true; try { a.pause(); } catch {} }).catch(() => {});
+      } else {
+        audioUnlocked = true;
+      }
+    } catch {}
+  }
+
+  function finishSpeaking(doneStatus) {
+    speaking = false;
+    if (doneStatus) setStatus(doneStatus.state, doneStatus.text);
+    else setStatus(autoOn ? 'watch' : 'off', autoOn ? '다 읽었어요 — 다음 쪽을 비춰 주세요' : '다 읽었어요');
+    updateButtons();
+  }
+
+  function playSpeechBlob(entry, token, opts) {
+    const a = ensureTtsAudio();
+    const o = opts || {};
+    releaseTtsUrl();
+    let url;
+    try {
+      url = URL.createObjectURL(new Blob([entry.bytes], { type: entry.mime || 'audio/wav' }));
+    } catch {
+      if (token !== speakToken) return;
+      speakWithBrowser(o.text || '', o, 'Gemini 구연 음성을 재생할 수 없어요.');
       return;
     }
-    stopSpeech(true);
+    ttsUrl = url;
+    a.onended = () => {
+      if (token !== speakToken) return;
+      releaseTtsUrl();
+      finishSpeaking(o.doneStatus);
+    };
+    a.onerror = () => {
+      if (token !== speakToken) return;
+      releaseTtsUrl();
+      speakWithBrowser(o.text || '', o, 'Gemini 구연 음성을 재생하지 못했어요.');
+    };
+    a.src = url;
+    try { a.playbackRate = getPlaybackRate(); } catch {}
+    setStatus('speaking', '읽는 중...');
+    updateButtons();
+
+    let p = null;
+    try { p = a.play(); } catch (e) {
+      releaseTtsUrl();
+      speakWithBrowser(o.text || '', o, 'Gemini 구연 음성을 재생하지 못했어요.');
+      return;
+    }
+    if (p && typeof p.then === 'function') {
+      p.then(() => { audioUnlocked = true; })
+        .catch((err) => {
+          if (token !== speakToken) return;
+          releaseTtsUrl();
+          if (err && err.name === 'NotAllowedError') {
+            // 자동 재생이 막힘 — 소리는 캐시에 있으니 ‘다시 듣기’를 누르면 바로 들린다
+            speaking = false;
+            updateButtons();
+            setStatus(stream ? (autoOn ? 'watch' : 'off') : 'idle', '‘다시 듣기’를 눌러 주세요');
+            showNotice('브라우저가 소리 자동 재생을 막았어요. ‘다시 듣기’를 누르면 바로 들려줘요.');
+            toast('‘다시 듣기’를 눌러 주세요');
+          } else {
+            speakWithBrowser(o.text || '', o, 'Gemini 구연 음성을 재생하지 못했어요.');
+          }
+        });
+    }
+  }
+
+  function ttsFallbackToast() {
+    const now = Date.now();
+    if (now - ttsFailToastAt < TTS_COOLDOWN_MS) return;
+    ttsFailToastAt = now;
+    toast('구연 목소리를 못 불러 폰 기본 음성으로 읽어요');
+  }
+
+  async function speakWithGemini(text, opts) {
+    const o = opts || {};
+    const token = ++speakToken;
+    const voice = storedTtsVoice();
+    const key = ttsCacheKey(text, voice);
+    const now = Date.now();
+
+    speaking = true;
+    updateButtons();
+
+    // 같은 쪽을 다시 읽을 때는 API를 다시 부르지 않고 캐시에서 바로 재생
+    const hit = ttsCache.get(key);
+    if (hit) {
+      if (now - hit.ts < TTS_CACHE_TTL_MS) {
+        ttsCache.delete(key); ttsCache.set(key, hit);        // 최근 사용으로 갱신(LRU)
+        playSpeechBlob(hit, token, Object.assign({ text: text }, o));
+        return;
+      }
+      ttsCache.delete(key);
+    }
+
+    setStatus('reading', '구연 목소리를 만들고 있어요...');
+
+    const ctrl = new AbortController();
+    ttsInflight = ctrl;
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, TTS_TIMEOUT_MS);
+    try {
+      const audio = await fetchGeminiSpeech(text, voice, ctrl.signal);
+      clearTimeout(timer);
+      if (ttsInflight === ctrl) ttsInflight = null;
+      if (token !== speakToken) return;                    // 그 사이 멈췄거나 새로 읽기 시작함
+      const norm = normalizeSpeechAudio(audio.bytes, audio.mime);
+      const entry = { bytes: norm.bytes, mime: norm.mime, ts: Date.now() };
+      ttsCache.set(key, entry);
+      while (ttsCache.size > TTS_CACHE_MAX) ttsCache.delete(ttsCache.keys().next().value);
+      ttsFailUntil = 0;
+      playSpeechBlob(entry, token, Object.assign({ text: text }, o));
+    } catch (e) {
+      clearTimeout(timer);
+      if (ttsInflight === ctrl) ttsInflight = null;
+      if (token !== speakToken) return;                    // 사용자가 멈췄거나 새로 읽기 시작함
+      if (e && e.name === 'AbortError' && !timedOut) return;
+      ttsFailUntil = Date.now() + TTS_COOLDOWN_MS;
+      ttsFallbackToast();
+      // 실패해도 아이가 쪽을 들을 수 있게 폰 기본 음성으로 자동 폴백
+      speakWithBrowser(text, o, (e && e.message) || 'Gemini 구연 목소리를 불러오지 못했어요.');
+    }
+  }
+
+  function speakWithBrowser(text, opts, fallbackReason) {
+    const o = opts || {};
+    if (!canSpeak) {
+      showNotice('이 브라우저는 읽어 주기(음성 합성)를 지원하지 않아요. 크롬이나 사파리 최신 버전으로 열어 주세요.' +
+        (fallbackReason ? '\n(' + fallbackReason + ')' : ''));
+      speaking = false;
+      setStatus('watch', '읽은 글은 아래 ‘읽은 글’에 있어요');
+      updateButtons();
+      return;
+    }
     const chunks = splitForSpeech(text);
-    if (!chunks.length) return;
+    if (!chunks.length) { speaking = false; updateButtons(); return; }
 
     const token = ++speakToken;
     const voice = pickVoice();
-    const r = parseFloat(rate != null ? rate : LS.get('bcr.rate', '0.95'));
+    const r = parseFloat(o.rate != null ? o.rate : LS.get('bcr.rate', '0.95'));
     const useRate = isFinite(r) ? r : 0.95;
 
     speaking = true;
@@ -1274,12 +1659,7 @@
         };
         u.onend = () => {
           if (token !== speakToken) return;
-          if (i === chunks.length - 1) {
-            speaking = false;
-            if (doneStatus) setStatus(doneStatus.state, doneStatus.text);
-            else setStatus(autoOn ? 'watch' : 'off', autoOn ? '다 읽었어요 — 다음 쪽을 비춰 주세요' : '다 읽었어요');
-            updateButtons();
-          }
+          if (i === chunks.length - 1) finishSpeaking(o.doneStatus);
         };
         u.onerror = (ev) => {
           if (token !== speakToken) return;
@@ -1295,9 +1675,28 @@
     }, 90);
   }
 
+  function speak(text, opts) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const o = opts || {};
+    stopSpeech(true);                         // 이전 소리(구연 음성·기본 음성 모두)를 멈춘다
+    if (effectiveTtsMode(o.forceBrowser, !!o.retry) === 'gemini') speakWithGemini(clean, o);
+    else speakWithBrowser(clean, o);
+  }
+
   function stopSpeech(silent) {
     speakToken++;
+    if (ttsInflight) { try { ttsInflight.abort(); } catch {} ttsInflight = null; }
     if (synth) { try { synth.cancel(); } catch {} }
+    if (ttsAudio) {
+      try {
+        ttsAudio.onended = null; ttsAudio.onerror = null;
+        ttsAudio.pause();
+        ttsAudio.removeAttribute('src');
+        ttsAudio.load();
+      } catch {}
+    }
+    releaseTtsUrl();
     if (speaking) {
       speaking = false;
       if (!silent) {
@@ -1311,12 +1710,12 @@
   // ─────────────────────────────────────────────
   // 버튼 이벤트
   // ─────────────────────────────────────────────
-  startCamBtn.addEventListener('click', () => { startCamera(); });
+  startCamBtn.addEventListener('click', () => { unlockAudio(); startCamera(); });
 
-  readBtn.addEventListener('click', () => { captureAndRead('manual'); });
+  readBtn.addEventListener('click', () => { unlockAudio(); captureAndRead('manual'); });
 
   replayBtn.addEventListener('click', () => {
-    if (lastText) { speak(lastText); return; }
+    if (lastText) { unlockAudio(); speak(lastText, { retry: true }); return; }
     toast('아직 읽은 쪽이 없어요');
   });
 
@@ -1381,6 +1780,27 @@
   rateRange.addEventListener('input', () => {
     rateVal.textContent = Number(rateRange.value).toFixed(2) + '×';
     LS.set('bcr.rate', rateRange.value);
+    // 재생 중이면 구연 음성 속도도 바로 바꾼다
+    if (ttsAudio && !ttsAudio.paused && !ttsAudio.ended) {
+      try { ttsAudio.playbackRate = getPlaybackRate(); } catch {}
+    }
+  });
+
+  // 읽어 주는 목소리 방식(구연 음성 ↔ 폰 기본 음성)
+  refreshTtsVoiceSelect();
+  refreshTtsModeUI();
+  ttsModeSelect.addEventListener('change', () => {
+    const mode = ttsModeSelect.value === 'browser' ? 'browser' : 'gemini';
+    LS.set(TTS_MODE_STORAGE, mode);
+    refreshTtsModeUI();
+    if (mode === 'gemini' && !apiKey) toast('API 키를 넣으면 Gemini 구연 목소리를 써요');
+    else toast(mode === 'gemini' ? 'Gemini 구연 목소리로 바꿨어요' : '폰 기본 음성으로 바꿨어요');
+  });
+  ttsVoiceSelect.addEventListener('change', () => {
+    const v = ttsVoiceSelect.value;
+    if (!TTS_VOICES.some((x) => x.id === v)) return;
+    LS.set(TTS_VOICE_STORAGE, v);
+    if (lastText && !speaking) toast('구연가 목소리를 바꿨어요 — ‘다시 듣기’를 눌러 보세요');
   });
 
   voiceSelect.addEventListener('change', () => {
