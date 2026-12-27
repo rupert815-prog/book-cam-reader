@@ -161,6 +161,7 @@
   .poster[data-kind="error"] .poster-emoji { font-size: 2.4rem; }
 
   /* ── 버튼 ──────────────────────────────── */
+  .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .actions { display: flex; flex-direction: column; gap: 10px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn {
@@ -249,6 +250,120 @@
   }
   .toast[hidden] { display: none; }
 
+  /* ── 읽은 책 기억(책장) ─────────────────── */
+  .bookbar {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .bookbar-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .bookbar-label { flex: none; font-size: .76rem; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+  .bookbar-title {
+    flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 4px 6px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--ink); font: 800 .96rem/1.3 var(--font); text-align: left; cursor: pointer;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .bookbar-title.none { color: var(--muted); font-weight: 600; font-size: .84rem; }
+  .bookbar-title:active { background: var(--accent-soft); }
+  .bookbar-btns { display: flex; gap: 8px; }
+  .bookbar-btns .chip { flex: 1 1 0; min-width: 0; background: var(--card); }
+  .bookbar-note { margin: 0; font-size: .78rem; font-weight: 600; color: var(--danger); line-height: 1.45; }
+  .bookbar-note[hidden] { display: none; }
+
+  .mem-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+  .mem-row[hidden] { display: none; }
+  .mem-chip {
+    display: inline-flex; align-items: center; max-width: 100%; padding: 5px 11px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--ink); font-size: .8rem; font-weight: 800; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mem-chip.recalled { background: var(--accent); color: var(--accent-ink); }
+  .chip.small { min-height: 34px; padding: 0 12px; font-size: .8rem; }
+  .chip.danger { color: var(--danger); border-color: var(--danger); }
+  .btn.danger { background: var(--danger); color: var(--bg); }
+
+  .sheet {
+    position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(20, 14, 8, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  }
+  .sheet[hidden] { display: none; }
+  .sheet-panel {
+    width: 100%; max-width: 620px; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, .3);
+  }
+  .sheet-head {
+    flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  .sheet-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+  .sheet-body {
+    padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .sheet-body[hidden] { display: none; }
+  .lib-storage {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+  }
+  .lib-storage-text { margin: 0; font-size: .84rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+  .book-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .book-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+  }
+  .book-item-title {
+    margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink);
+    font: 800 1.02rem/1.3 var(--font); text-align: left; cursor: pointer; overflow-wrap: anywhere;
+  }
+  .book-item-meta { margin-top: 3px; font-size: .8rem; font-weight: 600; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+  .book-item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .book-item-actions .btn { min-height: 44px; padding: 0 14px; font-size: .9rem; border-radius: 14px; }
+  .book-item-actions .btn.primary { flex: 1 1 auto; }
+  .book-item-actions .chip { min-height: 44px; }
+  .lib-empty { margin: 8px 0 0; padding: 22px 10px; text-align: center; color: var(--muted); font-size: .92rem; line-height: 1.65; }
+  .lib-empty[hidden] { display: none; }
+
+  .reader { gap: 12px; }
+  .reader-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .reader-book-title { font-weight: 800; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reader-progress { margin: 0; font-size: .82rem; font-weight: 800; color: var(--accent); }
+  .reader-text {
+    min-height: 110px; max-height: 38dvh; overflow-y: auto; padding: 14px; border-radius: 16px;
+    border: 1px solid var(--line); background: var(--card); font-size: 1.08rem; line-height: 1.72;
+    white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .reader-audio { margin: 0; font-size: .82rem; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .reader-cont { justify-content: flex-start; }
+  .reader-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .reader-chips button {
+    min-width: 40px; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: 700 .86rem/1 var(--font); cursor: pointer;
+  }
+  .reader-chips button.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .reader-chips button:disabled { opacity: .35; cursor: default; }
+  .reader-foot { display: flex; justify-content: flex-end; }
+
+  .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 10, 5, .6); }
+  .modal[hidden] { display: none; }
+  .modal-panel {
+    width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px;
+    background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px 18px 16px; box-shadow: var(--shadow);
+  }
+  .modal-title { margin: 0; font-size: 1.06rem; font-weight: 800; }
+  .modal-msg { margin: 0; font-size: .92rem; color: var(--muted); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .modal-msg[hidden] { display: none; }
+  .modal-input {
+    width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); font: 700 1rem/1.3 var(--font);
+  }
+  .modal-input[hidden] { display: none; }
+
+  @media (min-width: 640px) {
+    .sheet { align-items: center; padding: 24px; }
+    .sheet-panel { border-radius: 24px; max-height: 86vh; }
+  }
+
   /* ── 넓은 화면(태블릿 가로·PC) ──────────── */
   @media (min-width: 900px) {
     .app {
@@ -304,6 +419,18 @@
   </section>
 
   <div class="side">
+    <section class="bookbar" id="bookBar" aria-label="지금 읽는 책">
+      <div class="bookbar-top">
+        <span class="bookbar-label">지금 읽는 책</span>
+        <button type="button" class="bookbar-title none" id="curBookTitle" title="읽으면 자동으로 새 책이 만들어져요">아직 없음 — 읽으면 자동으로 새 책을 만들어요</button>
+      </div>
+      <div class="bookbar-btns">
+        <button type="button" class="chip" id="newBookBtn">＋ 새 책</button>
+        <button type="button" class="chip" id="openLibraryBtn">📚 읽은 책 <span id="libraryCount">0권</span></button>
+      </div>
+      <p class="bookbar-note" id="bookBarNote" hidden></p>
+    </section>
+
     <div class="actions">
       <button type="button" class="btn primary big" id="readBtn">이 쪽 읽어 줘</button>
       <div class="row2">
@@ -332,6 +459,10 @@
     <details class="card" id="textDrawer" open>
       <summary><span>읽은 글</span><span class="chev" aria-hidden="true">▾</span></summary>
       <div class="card-body">
+        <div class="mem-row" id="memRow" hidden>
+          <span class="mem-chip" id="memChip" aria-live="polite"></span>
+          <button type="button" class="chip small" id="aiAgainBtn" hidden>✨ AI로 다시 읽기</button>
+        </div>
         <p id="recognized" class="recognized empty" aria-live="polite">아직 읽은 쪽이 없어요. 책을 비추고 기다리거나 ‘이 쪽 읽어 줘’를 눌러 주세요.</p>
         <div id="notice" class="notice" hidden></div>
         <div class="card-foot"><button type="button" class="chip" id="copyBtn" disabled>글 복사</button></div>
@@ -368,11 +499,68 @@
           <span class="field-top"><span>말하기 속도</span><b id="rateVal">0.95×</b></span>
           <input type="range" id="rateRange" min="0.7" max="1.2" step="0.05" value="0.95">
         </label>
-        <p class="hint">자동 인식은 쪽을 넘겨 화면이 크게 바뀐 뒤 <b>1.5초</b> 동안 가만히 있으면 사진을 찍어 읽어요. <b>Gemini 구연 목소리</b>는 저장해 둔 API 키로 Gemini 3.8 Flash-Lite TTS를 불러 글자를 그림책 구연가 목소리로 읽어 줘요(같은 쪽은 한 번 만든 소리를 다시 써요). 구연 목소리를 못 불러오면 <b>폰 기본 음성</b>으로 자동으로 읽어 줘요. 이 파일 하나로 서버 없이 동작해요.</p>
+        <p class="hint">자동 인식은 쪽을 넘겨 화면이 크게 바뀐 뒤 <b>1.5초</b> 동안 가만히 있으면 사진을 찍어 읽어요. <b>Gemini 구연 목소리</b>는 저장해 둔 API 키로 Gemini 3.8 Flash-Lite TTS를 불러 글자를 그림책 구연가 목소리로 읽어 줘요(같은 쪽은 한 번 만든 소리를 다시 써요). 구연 목소리를 못 불러오면 <b>폰 기본 음성</b>으로 자동으로 읽어 줘요. 읽어 준 쪽은 이 기기에 <b>기억</b>해 두었다가 다시 비추면 API 없이 바로 읽어 주고, ‘📚 읽은 책’에서 카메라 없이 다시 읽을 수 있어요. 이 파일 하나로 서버 없이 동작해요.</p>
       </div>
     </details>
   </div>
 </main>
+
+<div class="sheet" id="librarySheet" hidden role="dialog" aria-modal="true" aria-labelledby="libHeading">
+  <div class="sheet-panel">
+    <header class="sheet-head">
+      <h2 id="libHeading">📚 읽은 책</h2>
+      <button type="button" class="chip" id="libClose">닫기</button>
+    </header>
+
+    <div class="sheet-body" id="libListView">
+      <div class="lib-storage">
+        <p id="libStorageText" class="lib-storage-text">아직 기억한 책이 없어요.</p>
+        <button type="button" class="chip danger" id="clearAudioBtn" disabled>🔇 오디오만 비우기</button>
+      </div>
+      <ul class="book-list" id="bookList"></ul>
+      <p class="lib-empty" id="libEmpty">아직 기억한 책이 없어요.<br>그림책을 비추고 읽어 주면 자동으로 여기에 쌓여요.</p>
+    </div>
+
+    <div class="sheet-body reader" id="libReaderView" hidden>
+      <div class="reader-top">
+        <button type="button" class="chip" id="readerBack">← 책장</button>
+        <span class="reader-book-title" id="readerTitle"></span>
+      </div>
+      <p class="reader-progress" id="readerProgress">0 / 0쪽</p>
+      <div class="reader-text" id="readerText" aria-live="polite"></div>
+      <p class="reader-audio" id="readerAudio"></p>
+      <div class="row2">
+        <button type="button" class="btn ghost" id="readerPrev">◀ 이전</button>
+        <button type="button" class="btn ghost" id="readerNext">다음 ▶</button>
+      </div>
+      <div class="row2">
+        <button type="button" class="btn primary" id="readerPlay">▶ 재생</button>
+        <button type="button" class="btn ghost" id="readerMake">🎙 목소리 만들기</button>
+      </div>
+      <label class="switch reader-cont">
+        <input type="checkbox" id="readerContinuous" checked>
+        <span class="track"><span class="thumb"></span></span>
+        <span class="switch-label">연속 읽기 (다음 쪽 자동)</span>
+      </label>
+      <div class="reader-chips" id="readerPageChips" aria-label="쪽 고르기"></div>
+      <div class="reader-foot">
+        <button type="button" class="chip danger" id="readerDelPage">이 쪽 삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <h2 id="modalTitle" class="modal-title"></h2>
+    <p id="modalMsg" class="modal-msg"></p>
+    <input type="text" id="modalInput" class="modal-input" maxlength="60" autocomplete="off" hidden>
+    <div class="row2 modal-actions">
+      <button type="button" class="btn ghost" id="modalCancel">취소</button>
+      <button type="button" class="btn primary" id="modalOk">확인</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -395,6 +583,22 @@
   const JPEG_Q = 0.82;
   const SAME_PAGE_DIST = 9;   // 지각 해시(64비트) 해밍 거리 ≤ 9 이면 같은 쪽으로 봄
   const NOISE_EMA_MAX = 8;    // 카메라 잡음 추정치 상한(초기 노출 변화로 기준이 치솟지 않게)
+
+  // ── 읽은 책 기억(IndexedDB) ──
+  const LIB_DB_NAME = 'bcr_library_db';
+  const LIB_DB_VERSION = 1;
+  const LIB_STORE_BOOKS = 'books';
+  const LIB_STORE_PAGES = 'pages';
+  const LIB_STORE_AUDIO = 'audio';
+  // 64비트 dHash 해밍 거리 임계값 검토:
+  //  - 카메라가 가만히 있는 연속 프레임은 거의 0~2비트 차이(SAME_PAGE_DIST=9는 '같은 화면' 건너뛰기용).
+  //  - 다른 날/다른 각도에서 다시 비춘 같은 쪽은 조명·거리 때문에 조금 더 벌어질 수 있지만,
+  //    다른 쪽과의 오인(잘못된 글/소리를 들려주는 것)이 더 나쁘므로 보수적으로 5비트(64비트의 약 8%)까지만 인정한다.
+  //    6비트 이상 다르면 기억으로 보지 않고 Gemini에 새로 묻는다.
+  const MEM_MATCH_DIST = 5;   // 카메라 다시 비췄을 때 '기억한 쪽'으로 재사용할 최대 해밍 거리
+  const DUP_PAGE_DIST = 5;    // 같은 책 안에서 같은 쪽을 중복 저장하지 않을 최대 해밍 거리
+  const CUR_BOOK_STORAGE = 'bcr.curBook';        // 지금 읽는 책 id (localStorage)
+  const CONTINUOUS_STORAGE = 'bcr.continuous';   // 책장 연속 읽기 토글
 
   // ─────────────────────────────────────────────
   // Gemini — 백엔드 없이 브라우저에서 곧바로 호출
@@ -491,6 +695,41 @@
   const keySave = $('#keySave');
   const keyDelete = $('#keyDelete');
   const textDrawer = $('#textDrawer');
+  const bookBar = $('#bookBar');
+  const curBookTitle = $('#curBookTitle');
+  const newBookBtn = $('#newBookBtn');
+  const openLibraryBtn = $('#openLibraryBtn');
+  const libraryCount = $('#libraryCount');
+  const bookBarNote = $('#bookBarNote');
+  const memRow = $('#memRow');
+  const memChip = $('#memChip');
+  const aiAgainBtn = $('#aiAgainBtn');
+  const librarySheet = $('#librarySheet');
+  const libClose = $('#libClose');
+  const libListView = $('#libListView');
+  const libStorageText = $('#libStorageText');
+  const clearAudioBtn = $('#clearAudioBtn');
+  const bookList = $('#bookList');
+  const libEmpty = $('#libEmpty');
+  const libReaderView = $('#libReaderView');
+  const readerBack = $('#readerBack');
+  const readerTitle = $('#readerTitle');
+  const readerProgress = $('#readerProgress');
+  const readerText = $('#readerText');
+  const readerAudio = $('#readerAudio');
+  const readerPrev = $('#readerPrev');
+  const readerNext = $('#readerNext');
+  const readerPlay = $('#readerPlay');
+  const readerMake = $('#readerMake');
+  const readerContinuous = $('#readerContinuous');
+  const readerPageChips = $('#readerPageChips');
+  const readerDelPage = $('#readerDelPage');
+  const modal = $('#modal');
+  const modalTitle = $('#modalTitle');
+  const modalMsg = $('#modalMsg');
+  const modalInput = $('#modalInput');
+  const modalCancel = $('#modalCancel');
+  const modalOk = $('#modalOk');
 
   // ─────────────────────────────────────────────
   // 상태
@@ -515,6 +754,23 @@
   let lastNote = '';
   let lastPhash = null;
   let lastStatus = { state: '', text: '' };
+
+  // 읽은 책 기억 상태
+  let currentBook = null;          // 지금 읽는 책 (없으면 다음에 읽은 쪽에서 자동으로 새 책을 만든다)
+  let lastPageId = null;           // 마지막으로 보여 준 쪽 id (다시 듣기·AI 재인식에 사용)
+  let lastMemoryMatch = null;      // 마지막 결과가 '기억한 쪽'이었는지 { pageId, bookId }
+  let badgeState = null;           // 읽은 글 배지 { kind, bookId, bookTitle, pageNum, pageId, audio }
+  let libraryBookCount = 0;        // 기억한 책 수 (자동 인식 안내문에 사용)
+  let quotaNote = '';              // 저장 공간 부족 안내문
+
+  // 책장(읽은 책) 화면 상태
+  let sheetOpen = false;
+  let readerBook = null;
+  let readerPages = [];
+  let readerIndex = 0;
+  let readerPlayingId = null;
+  let continuousOn = LS.get(CONTINUOUS_STORAGE, '1') !== '0';
+  let libraryReadyPromise = null;
 
   // 클라이언트 메모리 캐시(최대 32개, 10분) + 디바운스
   const cache = new Map();   // cacheKey → { ts: number, result: object }
@@ -560,6 +816,7 @@
     readBtn.disabled = busy;
     replayBtn.disabled = busy || !lastText;
     stopBtn.disabled = !(speaking || busy);
+    syncReaderPlayState();
   }
 
   function setRecognized(text, { empty = false } = {}) {
@@ -581,6 +838,1032 @@
     el.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.hidden = true; }, 1800);
+  }
+
+  // ─────────────────────────────────────────────
+  // 읽은 책 기억 — IndexedDB 영구 저장소 (실패 시 메모리 모드로 안전 폴백)
+  //   books : { id, title, createdAt, updatedAt, pageCount, lastPageIndex(0부터), voice, coverHash }
+  //   pages : { id, bookId, pageNum(1부터), text, dhash, note, createdAt, updatedAt, ocrModel,
+  //             audioMime, audioSize, audioVoice, audioTs }
+  //   audio : { pageId, voice, mime, bytes(ArrayBuffer), size, ts }
+  //     → 오디오 원본은 따로 둔다. 목록·기억 찾기는 가벼운 pages만 읽으면 되고,
+  //       오디오를 비울 때도 audio 스토어만 지우면 된다.
+  // ─────────────────────────────────────────────
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function defaultBookTitle(ts) {
+    const d = new Date(ts);
+    return '새 그림책 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function formatWhen(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const now = new Date();
+    const year = d.getFullYear() === now.getFullYear() ? '' : d.getFullYear() + '. ';
+    return year + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function formatBytes(n) {
+    const b = Number(n) || 0;
+    if (b < 1024) return b + 'B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + 'KB';
+    return (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0) + 'MB';
+  }
+
+  function voiceLabel(id) {
+    const v = TTS_VOICES.find((x) => x.id === id);
+    return v ? v.label : String(id || '');
+  }
+
+  function newId() {
+    try {
+      if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    } catch {}
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function toArrayBuffer(u8) {
+    if (!u8) return new ArrayBuffer(0);
+    if (u8 instanceof ArrayBuffer) return u8;
+    if (u8.buffer) return u8.buffer.slice(u8.byteOffset || 0, (u8.byteOffset || 0) + u8.byteLength);
+    return new ArrayBuffer(0);
+  }
+
+  function isQuotaError(e) {
+    if (!e) return false;
+    const n = e.name || '';
+    return n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014;
+  }
+
+  function createLibrary() {
+    let mode = 'idb';          // 'idb' | 'memory'
+    let failReason = '';
+    let db = null;
+    let opening = null;
+    const mem = { books: new Map(), pages: new Map(), audio: new Map() };
+    const listeners = new Set();
+
+    function notify() { listeners.forEach((fn) => { try { fn(); } catch {} }); }
+    function clonePlain(v) { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } }
+
+    function memoryMode(reason) {
+      if (mode === 'memory') return;
+      mode = 'memory';
+      failReason = reason || '저장소를 쓸 수 없어요';
+      notify();
+    }
+
+    function openDb() {
+      if (mode === 'memory') return Promise.resolve(null);
+      if (db) return Promise.resolve(db);
+      if (opening) return opening;
+      opening = new Promise((resolve, reject) => {
+        let idb = null;
+        try { idb = window.indexedDB; } catch { idb = null; }
+        if (!idb || typeof idb.open !== 'function') { reject(new Error('IndexedDB를 지원하지 않아요')); return; }
+        let req;
+        try { req = idb.open(LIB_DB_NAME, LIB_DB_VERSION); } catch (e) { reject(e); return; }
+        req.onupgradeneeded = () => {
+          try {
+            const d = req.result;
+            if (!d.objectStoreNames.contains(LIB_STORE_BOOKS)) d.createObjectStore(LIB_STORE_BOOKS, { keyPath: 'id' });
+            if (!d.objectStoreNames.contains(LIB_STORE_PAGES)) {
+              const s = d.createObjectStore(LIB_STORE_PAGES, { keyPath: 'id' });
+              s.createIndex('bookId', 'bookId');
+            }
+            if (!d.objectStoreNames.contains(LIB_STORE_AUDIO)) d.createObjectStore(LIB_STORE_AUDIO, { keyPath: 'pageId' });
+          } catch (e) { try { reject(e); } catch {} }
+        };
+        req.onsuccess = () => {
+          db = req.result;
+          try {
+            db.onversionchange = () => { try { db.close(); } catch {} db = null; opening = null; };
+          } catch {}
+          resolve(db);
+        };
+        req.onerror = () => reject(req.error || new Error('IndexedDB를 열지 못했어요'));
+        req.onblocked = () => reject(new Error('IndexedDB가 다른 화면에서 열려 있어요'));
+      });
+      opening.catch(() => { opening = null; });
+      return opening;
+    }
+
+    async function ensure() {
+      if (mode === 'memory') return null;
+      try {
+        return await openDb();
+      } catch (e) {
+        memoryMode((e && e.message) || 'IndexedDB를 쓸 수 없어요');
+        return null;
+      }
+    }
+
+    function txDone(tx) {
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('저장소 오류'));
+        tx.onabort = () => reject(tx.error || new Error('저장소 작업이 취소됐어요'));
+      });
+    }
+    function reqDone(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('저장소 요청 오류'));
+      });
+    }
+    async function idbGetAll(storeName) {
+      const d = await ensure(); if (!d) return [];
+      try {
+        const tx = d.transaction(storeName, 'readonly');
+        return (await reqDone(tx.objectStore(storeName).getAll())) || [];
+      } catch (e) { return []; }
+    }
+    async function idbGetByIndex(storeName, indexName, value) {
+      const d = await ensure(); if (!d) return [];
+      try {
+        const tx = d.transaction(storeName, 'readonly');
+        return (await reqDone(tx.objectStore(storeName).index(indexName).getAll(value))) || [];
+      } catch (e) { return []; }
+    }
+    async function idbGet(storeName, key) {
+      const d = await ensure(); if (!d) return undefined;
+      try {
+        const tx = d.transaction(storeName, 'readonly');
+        return await reqDone(tx.objectStore(storeName).get(key));
+      } catch (e) { return undefined; }
+    }
+    async function idbPut(storeName, value) {
+      const d = await ensure(); if (!d) return { ok: false, noDb: true };
+      try {
+        const tx = d.transaction(storeName, 'readwrite');
+        const done = txDone(tx);
+        tx.objectStore(storeName).put(value);
+        await done;
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, quota: isQuotaError(e), error: e };
+      }
+    }
+    async function idbDelete(storeName, key) {
+      const d = await ensure(); if (!d) return { ok: false, noDb: true };
+      try {
+        const tx = d.transaction(storeName, 'readwrite');
+        const done = txDone(tx);
+        tx.objectStore(storeName).delete(key);
+        await done;
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e }; }
+    }
+
+    async function init() { await ensure(); return mode; }
+
+    async function listBooks() {
+      const d = await ensure();
+      let books;
+      if (!d) books = Array.from(mem.books.values()).map(clonePlain);
+      else books = await idbGetAll(LIB_STORE_BOOKS);
+      books.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return books;
+    }
+
+    async function getBook(id) {
+      if (!id) return null;
+      const d = await ensure();
+      if (!d) return mem.books.has(id) ? clonePlain(mem.books.get(id)) : null;
+      return (await idbGet(LIB_STORE_BOOKS, id)) || null;
+    }
+
+    async function saveBook(book) {
+      const d = await ensure();
+      if (!d) { mem.books.set(book.id, clonePlain(book)); notify(); return { ok: true, memory: true }; }
+      const r = await idbPut(LIB_STORE_BOOKS, book);
+      if (r.ok) notify();
+      return r;
+    }
+
+    async function getBookPages(bookId) {
+      const d = await ensure();
+      let pages;
+      if (!d) pages = Array.from(mem.pages.values()).filter((p) => p.bookId === bookId).map(clonePlain);
+      else pages = await idbGetByIndex(LIB_STORE_PAGES, 'bookId', bookId);
+      pages.sort((a, b) => (a.pageNum || 0) - (b.pageNum || 0));
+      return pages;
+    }
+
+    async function getAllPages() {
+      const d = await ensure();
+      if (!d) return Array.from(mem.pages.values()).map(clonePlain);
+      return idbGetAll(LIB_STORE_PAGES);
+    }
+
+    async function getPage(id) {
+      if (!id) return null;
+      const d = await ensure();
+      if (!d) return mem.pages.has(id) ? clonePlain(mem.pages.get(id)) : null;
+      return (await idbGet(LIB_STORE_PAGES, id)) || null;
+    }
+
+    async function putPageRaw(page) {
+      const d = await ensure();
+      if (!d) { mem.pages.set(page.id, clonePlain(page)); return { ok: true, memory: true }; }
+      return idbPut(LIB_STORE_PAGES, page);
+    }
+
+    async function deletePageRaw(id) {
+      const d = await ensure();
+      if (!d) { mem.pages.delete(id); mem.audio.delete(id); return; }
+      await idbDelete(LIB_STORE_PAGES, id);
+      await idbDelete(LIB_STORE_AUDIO, id);
+    }
+
+    async function createBook(opts) {
+      const o = opts || {};
+      const now = o.now || Date.now();
+      const book = {
+        id: newId(),
+        title: o.title || defaultBookTitle(now),
+        createdAt: now,
+        updatedAt: now,
+        pageCount: 0,
+        lastPageIndex: -1,
+        voice: o.voice || storedTtsVoice(),
+        coverHash: ''
+      };
+      const r = await saveBook(book);
+      return { ok: !!r.ok, quota: !!r.quota, book: book };
+    }
+
+    async function renameBook(id, title) {
+      const book = await getBook(id);
+      if (!book) return { ok: false };
+      const t = String(title || '').trim().slice(0, 60);
+      if (!t) return { ok: false, empty: true };
+      book.title = t;
+      return saveBook(book);
+    }
+
+    async function deleteBook(id) {
+      const pages = await getBookPages(id);
+      for (const p of pages) await deletePageRaw(p.id);
+      const d = await ensure();
+      if (!d) { mem.books.delete(id); notify(); return { ok: true, memory: true }; }
+      const r = await idbDelete(LIB_STORE_BOOKS, id);
+      notify();
+      return r;
+    }
+
+    // OCR 결과를 책에 저장한다. 같은 책 안에 아주 비슷한 쪽(dHash 해밍 거리 ≤ DUP_PAGE_DIST)이 있으면
+    // 새 쪽을 만들지 않고 그 쪽을 갱신한다.
+    async function recordPage(input) {
+      const now = input.now || Date.now();
+      const text = String(input.text || '').trim();
+      if (!text) return { ok: false, empty: true };
+      let book = null;
+      if (input.bookId) book = await getBook(input.bookId);
+      let createdBook = false;
+      if (!book) {
+        const c = await createBook({ now: now, voice: storedTtsVoice() });
+        if (!c.ok) return { ok: false, quota: c.quota };
+        book = c.book; createdBook = true;
+      }
+      const pages = await getBookPages(book.id);
+      const dhash = String(input.dhash || '');
+      const validHash = dhash && !/^0+$/.test(dhash);
+      let dup = null, best = DUP_PAGE_DIST + 1;
+      if (validHash) {
+        for (const p of pages) {
+          if (!p.dhash || p.dhash.length !== dhash.length) continue;
+          const dist = hamming(dhash, p.dhash);
+          if (dist <= DUP_PAGE_DIST && dist < best) { best = dist; dup = p; }
+        }
+      }
+      if (dup) {
+        let changed = false;
+        if (dup.text !== text) { dup.text = text; changed = true; }
+        dup.note = String(input.note || '');
+        dup.updatedAt = now;
+        if (input.ocrModel) dup.ocrModel = input.ocrModel;
+        if (changed) {
+          const r = await putPageRaw(dup);
+          if (!r || r.ok === false) return { ok: false, quota: !!(r && r.quota), book: book, page: dup, duplicate: true };
+        }
+        book.lastPageIndex = Math.max(0, (dup.pageNum || 1) - 1);
+        book.updatedAt = now;
+        if (!book.voice) book.voice = storedTtsVoice();
+        await saveBook(book);
+        notify();
+        return { ok: true, book: book, page: dup, duplicate: true, createdBook: createdBook };
+      }
+      let pageNum = 1;
+      for (const p of pages) if ((p.pageNum || 0) >= pageNum) pageNum = p.pageNum + 1;
+      const page = {
+        id: newId(),
+        bookId: book.id,
+        pageNum: pageNum,
+        text: text,
+        dhash: dhash,
+        note: String(input.note || ''),
+        createdAt: now,
+        updatedAt: now,
+        ocrModel: input.ocrModel || GEMINI_MODEL,
+        audioMime: '',
+        audioSize: 0,
+        audioVoice: '',
+        audioTs: 0
+      };
+      const r = await putPageRaw(page);
+      if (!r || r.ok === false) {
+        if (createdBook) { try { await deleteBook(book.id); } catch {} }
+        return { ok: false, quota: !!(r && r.quota), empty: false };
+      }
+      book.pageCount = pages.length + 1;
+      book.lastPageIndex = pageNum - 1;
+      book.updatedAt = now;
+      if (!book.coverHash && validHash) book.coverHash = dhash;
+      if (!book.voice) book.voice = storedTtsVoice();
+      const br = await saveBook(book);
+      notify();
+      return { ok: true, book: book, page: page, duplicate: false, createdBook: createdBook, quota: !br.ok && !!br.quota };
+    }
+
+    // 카메라가 비춘 쪽(dHash)을 기억한 쪽에서 찾는다. 현재 책 우선(그 안에서 최소 거리), 없으면 전체에서 최소 거리.
+    async function findByDhash(dhash, opts) {
+      const o = opts || {};
+      if (!dhash || /^0+$/.test(dhash)) return null;
+      const maxDist = typeof o.maxDist === 'number' ? o.maxDist : MEM_MATCH_DIST;
+      const pages = await getAllPages();
+      const prefer = o.preferBookId || '';
+      let best = null;
+      for (const p of pages) {
+        if (!p.dhash || p.dhash.length !== dhash.length) continue;
+        const dist = hamming(dhash, p.dhash);
+        if (dist > maxDist) continue;
+        if (!best) { best = { page: p, dist: dist }; continue; }
+        const pPref = !!prefer && p.bookId === prefer;
+        const bPref = !!prefer && best.page.bookId === prefer;
+        if (pPref && !bPref) { best = { page: p, dist: dist }; continue; }
+        if (!pPref && bPref) continue;
+        if (dist < best.dist) best = { page: p, dist: dist };
+      }
+      if (!best) return null;
+      const book = await getBook(best.page.bookId);
+      if (!book) return null;
+      return { page: best.page, book: book, dist: best.dist };
+    }
+
+    async function touchBook(bookId, opts) {
+      const book = await getBook(bookId);
+      if (!book) return null;
+      const o = opts || {};
+      if (typeof o.lastPageIndex === 'number') book.lastPageIndex = Math.max(-1, o.lastPageIndex);
+      if (o.voice) book.voice = o.voice;
+      book.updatedAt = o.now || Date.now();
+      await saveBook(book);
+      return book;
+    }
+
+    // 이 쪽의 구연 목소리 오디오를 기기에 저장. 공간이 부족하면 오디오만 건너뛴다(글은 이미 저장됨).
+    async function saveAudio(pageId, voice, bytes, mime) {
+      const page = await getPage(pageId);
+      if (!page) return { ok: false, missing: true };
+      const buf = toArrayBuffer(bytes);
+      if (!buf || !buf.byteLength) return { ok: false, empty: true };
+      const v = String(voice || storedTtsVoice());
+      const m = String(mime || 'audio/wav');
+      const ts = Date.now();
+      const rec = { pageId: pageId, voice: v, mime: m, bytes: buf, size: buf.byteLength, ts: ts };
+      const d = await ensure();
+      if (!d) {
+        mem.audio.set(pageId, rec);
+      } else {
+        const r = await idbPut(LIB_STORE_AUDIO, rec);
+        if (!r.ok) return { ok: false, quota: !!r.quota, error: r.error };
+      }
+      page.audioVoice = v; page.audioMime = m; page.audioSize = buf.byteLength; page.audioTs = ts;
+      await putPageRaw(page);
+      notify();
+      return { ok: true, size: buf.byteLength, voice: v, page: page };
+    }
+
+    async function getAudio(pageId, voice) {
+      if (!pageId) return null;
+      const d = await ensure();
+      let rec = null;
+      if (!d) rec = mem.audio.get(pageId) || null;
+      else rec = (await idbGet(LIB_STORE_AUDIO, pageId)) || null;
+      if (!rec || !rec.bytes) return null;
+      if (voice && rec.voice && rec.voice !== voice) return null;
+      const u8 = rec.bytes instanceof Uint8Array ? rec.bytes : new Uint8Array(rec.bytes);
+      return { bytes: u8, mime: rec.mime || 'audio/wav', voice: rec.voice || '', size: rec.size || u8.byteLength };
+    }
+
+    async function clearAllAudio() {
+      const pages = await getAllPages();
+      const d = await ensure();
+      let cleared = 0, bytes = 0;
+      for (const p of pages) {
+        if (p.audioVoice || p.audioSize || p.audioTs) {
+          bytes += p.audioSize || 0;
+          p.audioVoice = ''; p.audioMime = ''; p.audioSize = 0; p.audioTs = 0;
+          await putPageRaw(p);
+          cleared++;
+        }
+        if (!d) { mem.audio.delete(p.id); }
+        else { await idbDelete(LIB_STORE_AUDIO, p.id); }
+      }
+      notify();
+      return { ok: true, cleared: cleared, bytes: bytes };
+    }
+
+    async function deletePage(pageId) {
+      const page = await getPage(pageId);
+      if (!page) return { ok: false };
+      await deletePageRaw(pageId);
+      const book = await getBook(page.bookId);
+      if (book) {
+        const pages = await getBookPages(book.id);
+        let k = 1;
+        for (const p of pages) { if (p.pageNum !== k) { p.pageNum = k; await putPageRaw(p); } k++; }
+        book.pageCount = pages.length;
+        if (!pages.length) { book.coverHash = ''; book.lastPageIndex = -1; }
+        else if (book.lastPageIndex >= pages.length) book.lastPageIndex = pages.length - 1;
+        await saveBook(book);
+      }
+      notify();
+      return { ok: true, book: book };
+    }
+
+    async function stats() {
+      const books = await listBooks();
+      const pages = await getAllPages();
+      let audioBytes = 0, audioCount = 0, textBytes = 0;
+      for (const p of pages) {
+        textBytes += (p.text || '').length * 2;
+        if (p.audioSize) { audioBytes += p.audioSize; audioCount++; }
+      }
+      return { books: books.length, pages: pages.length, audioBytes: audioBytes, audioCount: audioCount, textBytes: textBytes };
+    }
+
+    return {
+      init: init,
+      listBooks: listBooks,
+      getBook: getBook,
+      getBookPages: getBookPages,
+      getAllPages: getAllPages,
+      getPage: getPage,
+      createBook: createBook,
+      renameBook: renameBook,
+      deleteBook: deleteBook,
+      recordPage: recordPage,
+      findByDhash: findByDhash,
+      touchBook: touchBook,
+      saveAudio: saveAudio,
+      getAudio: getAudio,
+      clearAllAudio: clearAllAudio,
+      deletePage: deletePage,
+      stats: stats,
+      onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+      get mode() { return mode; },
+      get failReason() { return failReason; }
+    };
+  }
+
+  const library = createLibrary();
+
+  // ─────────────────────────────────────────────
+  // 지금 읽는 책 · 읽은 글 배지
+  // ─────────────────────────────────────────────
+  function updateBookBarNote() {
+    if (library.mode === 'memory') {
+      bookBarNote.textContent = '이 브라우저에서는 영구 저장을 못 해요. 앱을 닫으면 기억한 책이 사라져요(이번 화면에서만 기억).';
+      bookBarNote.hidden = false;
+    } else if (quotaNote) {
+      bookBarNote.textContent = quotaNote;
+      bookBarNote.hidden = false;
+    } else {
+      bookBarNote.textContent = '';
+      bookBarNote.hidden = true;
+    }
+  }
+
+  function setQuotaNote(msg) {
+    quotaNote = msg || '';
+    updateBookBarNote();
+  }
+
+  function renderBookBar() {
+    if (currentBook) {
+      curBookTitle.textContent = '《' + currentBook.title + '》 · ' + (currentBook.pageCount || 0) + '쪽';
+      curBookTitle.classList.remove('none');
+      curBookTitle.title = '눌러서 책 제목 바꾸기';
+    } else {
+      curBookTitle.textContent = '아직 없음 — 읽으면 자동으로 새 책을 만들어요';
+      curBookTitle.classList.add('none');
+      curBookTitle.title = '읽으면 자동으로 새 책이 만들어져요';
+    }
+    updateBookBarNote();
+  }
+
+  async function refreshLibraryCount() {
+    try {
+      const books = await library.listBooks();
+      libraryBookCount = books.length;
+      libraryCount.textContent = books.length + '권';
+    } catch {}
+  }
+
+  async function refreshCurrentBookFromLibrary() {
+    if (currentBook) {
+      const b = await library.getBook(currentBook.id);
+      if (b) currentBook = b;
+      else { currentBook = null; LS.remove(CUR_BOOK_STORAGE); }
+    }
+    renderBookBar();
+    await refreshLibraryCount();
+  }
+
+  function setCurrentBook(book) {
+    currentBook = book || null;
+    if (book) LS.set(CUR_BOOK_STORAGE, book.id);
+    else LS.remove(CUR_BOOK_STORAGE);
+    renderBookBar();
+  }
+
+  function renderMemBadge() {
+    if (!badgeState) {
+      memRow.hidden = true;
+      aiAgainBtn.hidden = true;
+      memChip.textContent = '';
+      memChip.className = 'mem-chip';
+      return;
+    }
+    const b = badgeState;
+    const label = (b.kind === 'recalled' ? '기억한 쪽' : '저장됨') + ' · 《' + b.bookTitle + '》 ' + b.pageNum + '쪽' + (b.audio ? ' · 🔊' : '');
+    memChip.textContent = '💾 ' + label;
+    memChip.className = 'mem-chip' + (b.kind === 'recalled' ? ' recalled' : '');
+    memRow.hidden = false;
+    aiAgainBtn.hidden = b.kind !== 'recalled';
+  }
+
+  function setMemBadge(kind, book, page, audio) {
+    if (!book || !page) { badgeState = null; renderMemBadge(); return; }
+    badgeState = { kind: kind, bookId: book.id, bookTitle: book.title, pageNum: page.pageNum, pageId: page.id, audio: !!audio };
+    renderMemBadge();
+  }
+
+  // OCR로 새로 읽은 쪽의 목소리를 만들었을 때 기기에 저장 (공간 부족이면 오디오만 건너뜀)
+  async function persistPageAudio(pageId, voice, bytes, mime) {
+    try {
+      const r = await library.saveAudio(pageId, voice, bytes, mime);
+      if (r && r.ok) {
+        if (quotaNote) setQuotaNote('');
+        if (badgeState && badgeState.pageId === pageId) { badgeState.audio = true; renderMemBadge(); }
+        if (readerBook) {
+          const rp = readerPages.find((x) => x.id === pageId);
+          if (rp && r.page) { rp.audioVoice = r.page.audioVoice; rp.audioSize = r.page.audioSize; rp.audioMime = r.page.audioMime; rp.audioTs = r.page.audioTs; }
+          if (sheetOpen && !libReaderView.hidden) renderReader();
+        }
+        return r;
+      }
+      if (r && r.quota) {
+        setQuotaNote('저장 공간이 부족해 목소리는 기억하지 못했어요(글은 기억했어요). ‘읽은 책’에서 오디오만 비우면 공간이 생겨요.');
+        toast('저장 공간 부족 — 글만 기억했어요');
+      }
+      return r;
+    } catch (e) { return null; }
+  }
+
+  // 한 쪽을 읽어 준다: 기기에 기억한 같은 목소리 오디오가 있으면 Gemini TTS 없이 바로 재생,
+  // 없을 때만 Gemini TTS로 만들고(성공하면 기기에 저장) 실패하면 폰 기본 음성으로 폴백.
+  async function speakPage(page, opts) {
+    if (!page) return;
+    const o = opts || {};
+    const clean = String(page.text || '').trim();
+    if (!clean) return;
+    stopSpeech(true);
+    const reqToken = speakToken;
+    const voice = storedTtsVoice();
+    if (storedTtsMode() === 'gemini' && !o.forceTts) {
+      const key = ttsCacheKey(clean, voice);
+      const now = Date.now();
+      const memHit = ttsCache.get(key);
+      if (memHit && now - memHit.ts < TTS_CACHE_TTL_MS) {
+        ttsCache.delete(key); ttsCache.set(key, memHit);
+        const token = ++speakToken;
+        speaking = true; updateButtons();
+        playSpeechBlob(memHit, token, Object.assign({ text: clean }, o));
+        return;
+      }
+      if (memHit) ttsCache.delete(key);
+      const stored = await library.getAudio(page.id, voice);
+      if (speakToken !== reqToken) return;
+      if (stored) {
+        const entry = { bytes: stored.bytes, mime: stored.mime, ts: Date.now() };
+        ttsCache.set(key, entry);
+        while (ttsCache.size > TTS_CACHE_MAX) ttsCache.delete(ttsCache.keys().next().value);
+        ttsFailUntil = 0;
+        const token = ++speakToken;
+        speaking = true; updateButtons();
+        playSpeechBlob(entry, token, Object.assign({ text: clean }, o));
+        return;
+      }
+    }
+    if (effectiveTtsMode(false, !!o.retry) !== 'gemini') {
+      speakWithBrowser(clean, o);
+      return;
+    }
+    speakWithGemini(clean, Object.assign({ pageId: page.id }, o));
+  }
+
+  // ─────────────────────────────────────────────
+  // 작은 대화상자 (제목 바꾸기·삭제 확인)
+  // ─────────────────────────────────────────────
+  let dialogResolve = null;
+  function closeDialog(result) {
+    modal.hidden = true;
+    const r = dialogResolve;
+    dialogResolve = null;
+    if (r) r(result);
+  }
+  function askDialog(opts) {
+    const o = opts || {};
+    modalTitle.textContent = o.title || '';
+    modalMsg.textContent = o.message || '';
+    modalMsg.hidden = !o.message;
+    if (o.input) {
+      modalInput.hidden = false;
+      modalInput.value = o.value || '';
+      modalInput.placeholder = o.placeholder || '';
+      modalInput.maxLength = o.maxLength || 60;
+    } else {
+      modalInput.hidden = true;
+      modalInput.value = '';
+    }
+    modalOk.textContent = o.okText || '확인';
+    modalCancel.textContent = o.cancelText || '취소';
+    modalOk.className = 'btn ' + (o.danger ? 'danger' : 'primary');
+    modal.hidden = false;
+    return new Promise((resolve) => {
+      dialogResolve = resolve;
+      setTimeout(() => { try { if (o.input) { modalInput.focus(); modalInput.select(); } else { modalOk.focus(); } } catch {} }, 30);
+    });
+  }
+  modalCancel.addEventListener('click', () => closeDialog(null));
+  modalOk.addEventListener('click', () => closeDialog(modalInput.hidden ? true : modalInput.value));
+  modalInput.addEventListener('keydown', (e) => { if (e && e.key === 'Enter') { e.preventDefault(); closeDialog(modalInput.value); } });
+  modal.addEventListener('click', (e) => { if (e && e.target === modal) closeDialog(null); });
+
+  // ─────────────────────────────────────────────
+  // 📚 읽은 책(책장) 화면 · 카메라 없는 다시 읽기
+  // ─────────────────────────────────────────────
+  function syncReaderPlayState() {
+    if (!sheetOpen || !readerBook || libReaderView.hidden) return;
+    const page = readerPages[readerIndex];
+    if (!page) return;
+    const isPlayingThis = speaking && readerPlayingId === page.id;
+    readerPlay.textContent = isPlayingThis ? '■ 정지' : '▶ 재생';
+    readerPlay.className = 'btn ' + (isPlayingThis ? 'ghost' : 'primary');
+  }
+
+  function openLibrary() {
+    if (sheetOpen) return;
+    sheetOpen = true;
+    if (speaking) stopSpeech(false);
+    librarySheet.hidden = false;
+    showListView();
+    renderLibrary();
+  }
+
+  function closeLibrary() {
+    if (!sheetOpen) return;
+    if (speaking) stopSpeech(false);
+    sheetOpen = false;
+    readerPlayingId = null;
+    librarySheet.hidden = true;
+    refreshCurrentBookFromLibrary();
+  }
+
+  function showListView() {
+    libListView.hidden = false;
+    libReaderView.hidden = true;
+    readerBook = null;
+    readerPages = [];
+  }
+
+  async function renderLibrary() {
+    if (!sheetOpen) return;
+    const books = await library.listBooks();
+    const st = await library.stats();
+    const pages = await library.getAllPages();
+    libraryBookCount = books.length;
+    libraryCount.textContent = books.length + '권';
+    const audioByBook = {};
+    pages.forEach((p) => { if (p.audioSize) audioByBook[p.bookId] = (audioByBook[p.bookId] || 0) + p.audioSize; });
+    libStorageText.textContent = books.length
+      ? ('책 ' + st.books + '권 · 쪽 ' + st.pages + '개 · 글 ' + formatBytes(st.textBytes) + ' · 오디오 ' + (st.audioCount ? formatBytes(st.audioBytes) + ' (' + st.audioCount + '쪽)' : '없음'))
+      : '아직 기억한 책이 없어요.';
+    clearAudioBtn.disabled = st.audioCount === 0;
+    bookList.innerHTML = '';
+    books.forEach((book) => bookList.appendChild(buildBookItem(book, audioByBook[book.id] || 0)));
+    libEmpty.hidden = books.length > 0;
+  }
+
+  function buildBookItem(book, audioBytes) {
+    const li = document.createElement('li');
+    li.className = 'book-item';
+    li.dataset.bookId = book.id;
+
+    const titleBtn = document.createElement('button');
+    titleBtn.type = 'button';
+    titleBtn.className = 'book-item-title';
+    titleBtn.textContent = '《' + book.title + '》';
+    titleBtn.addEventListener('click', () => openReader(book.id));
+    li.appendChild(titleBtn);
+
+    const meta = document.createElement('div');
+    meta.className = 'book-item-meta';
+    const parts = [(book.pageCount || 0) + '쪽'];
+    if (book.updatedAt) parts.push('마지막 읽기 ' + formatWhen(book.updatedAt));
+    parts.push(audioBytes ? '🔊 ' + formatBytes(audioBytes) : '🔇 저장된 목소리 없음');
+    meta.textContent = parts.join(' · ');
+    li.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'book-item-actions';
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button'; openBtn.className = 'btn primary'; openBtn.textContent = '이어 읽기';
+    openBtn.addEventListener('click', () => openReader(book.id));
+    actions.appendChild(openBtn);
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button'; renameBtn.className = 'chip'; renameBtn.textContent = '제목 수정';
+    renameBtn.addEventListener('click', async () => { await promptRenameBook(book.id); if (sheetOpen) renderLibrary(); });
+    actions.appendChild(renameBtn);
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'chip danger'; delBtn.textContent = '삭제';
+    delBtn.addEventListener('click', () => deleteBookFlow(book));
+    actions.appendChild(delBtn);
+    li.appendChild(actions);
+    return li;
+  }
+
+  async function promptRenameBook(bookId) {
+    const book = await library.getBook(bookId);
+    if (!book) { toast('책을 찾지 못했어요'); return; }
+    const value = await askDialog({ title: '책 제목 바꾸기', input: true, value: book.title, placeholder: '예: 곰 세 마리', okText: '저장', maxLength: 60 });
+    if (value === null || value === true) return;
+    const title = String(value || '').trim();
+    if (!title) { toast('제목을 비워 둘 수는 없어요'); return; }
+    if (title === book.title) return;
+    const r = await library.renameBook(bookId, title);
+    if (r && r.ok) {
+      if (currentBook && currentBook.id === bookId) currentBook.title = title;
+      if (readerBook && readerBook.id === bookId) readerBook.title = title;
+      if (badgeState && badgeState.bookId === bookId) { badgeState.bookTitle = title; renderMemBadge(); }
+      renderBookBar();
+      toast('제목을 바꿨어요');
+    } else {
+      toast('제목을 바꾸지 못했어요');
+    }
+  }
+
+  async function deleteBookFlow(book) {
+    const ok = await askDialog({
+      title: '책 삭제',
+      message: '《' + book.title + '》 (' + (book.pageCount || 0) + '쪽)을 기기에서 지울까요?\n기억한 글과 목소리가 모두 지워지고 되돌릴 수 없어요.',
+      okText: '삭제', danger: true
+    });
+    if (!ok) return;
+    await library.deleteBook(book.id);
+    if (currentBook && currentBook.id === book.id) { currentBook = null; LS.remove(CUR_BOOK_STORAGE); renderBookBar(); }
+    if (badgeState && badgeState.bookId === book.id) setMemBadge(null, null, null);
+    if (lastPageId) { const p = await library.getPage(lastPageId); if (!p || p.bookId === book.id) lastPageId = null; }
+    if (readerBook && readerBook.id === book.id) showListView();
+    toast('책을 지웠어요');
+    renderLibrary();
+  }
+
+  async function clearAudioFlow() {
+    const st = await library.stats();
+    if (!st.audioCount) { toast('비울 오디오가 없어요'); return; }
+    const ok = await askDialog({
+      title: '오디오만 비우기',
+      message: '저장된 목소리 ' + st.audioCount + '쪽(' + formatBytes(st.audioBytes) + ')을 지워요.\n글은 그대로 남고, 다음에 들을 때 목소리를 다시 만들어요.',
+      okText: '비우기', danger: true
+    });
+    if (!ok) return;
+    const r = await library.clearAllAudio();
+    ttsCache.clear();
+    if (badgeState) { badgeState.audio = false; renderMemBadge(); }
+    if (readerBook) readerPages = await library.getBookPages(readerBook.id);
+    clearAudioBtn.disabled = true;
+    toast('오디오만 비웠어요 — 글은 그대로 있어요');
+    if (sheetOpen) {
+      renderLibrary();
+      if (!libReaderView.hidden) renderReader();
+    }
+  }
+
+  async function openReader(bookId, startIndex) {
+    const book = await library.getBook(bookId);
+    if (!book) { toast('책을 찾지 못했어요'); renderLibrary(); return; }
+    const pages = await library.getBookPages(bookId);
+    readerBook = book;
+    readerPages = pages;
+    let idx = typeof startIndex === 'number' ? startIndex
+      : (typeof book.lastPageIndex === 'number' && book.lastPageIndex >= 0 ? book.lastPageIndex : 0);
+    if (idx < 0) idx = 0;
+    if (idx > pages.length - 1) idx = pages.length - 1;
+    readerIndex = pages.length ? idx : 0;
+    setCurrentBook(book);
+    libListView.hidden = true;
+    libReaderView.hidden = false;
+    renderReader();
+  }
+
+  function renderReader() {
+    if (!readerBook) return;
+    const pages = readerPages;
+    readerTitle.textContent = '《' + (readerBook.title || '') + '》';
+    if (!pages.length) {
+      readerProgress.textContent = '0 / 0쪽';
+      readerText.textContent = '이 책에는 아직 기억한 쪽이 없어요.';
+      readerAudio.textContent = '';
+      readerPrev.disabled = true; readerNext.disabled = true;
+      readerPlay.disabled = true;
+      readerPlay.textContent = '▶ 재생';
+      readerPlay.className = 'btn primary';
+      readerMake.hidden = true;
+      readerDelPage.disabled = true;
+      readerPageChips.innerHTML = '';
+      return;
+    }
+    if (readerIndex < 0) readerIndex = 0;
+    if (readerIndex > pages.length - 1) readerIndex = pages.length - 1;
+    const page = pages[readerIndex];
+    const total = pages.length;
+    readerProgress.textContent = (readerIndex + 1) + ' / ' + total + '쪽';
+    readerText.textContent = page.text || '';
+    const voice = storedTtsVoice();
+    const audioAny = !!(page.audioVoice && page.audioSize);
+    const hasAudio = audioAny && page.audioVoice === voice;
+    if (hasAudio) {
+      readerAudio.textContent = '🔊 저장된 목소리 있음 · ' + formatBytes(page.audioSize) + ' (' + voiceLabel(page.audioVoice) + ') — Gemini 호출 없이 바로 재생해요';
+    } else if (audioAny) {
+      readerAudio.textContent = '🔇 지금 목소리(' + voiceLabel(voice) + ')로는 없어요 · ' + voiceLabel(page.audioVoice) + '로 저장됨(' + formatBytes(page.audioSize) + ') — ‘목소리 만들기’로 새로 만들어요';
+    } else {
+      readerAudio.textContent = '🔇 저장된 목소리 없음 — ‘목소리 만들기’를 누르면 구연 목소리를 만들어 저장해요';
+    }
+    readerMake.hidden = hasAudio;
+    readerMake.disabled = !String(page.text || '').trim();
+    readerPrev.disabled = readerIndex <= 0;
+    readerNext.disabled = readerIndex >= total - 1;
+    readerDelPage.disabled = false;
+    readerPlay.disabled = !String(page.text || '').trim();
+    syncReaderPlayState();
+    readerPageChips.innerHTML = '';
+    pages.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i + 1);
+      if (i === readerIndex) b.className = 'on';
+      else if (p.audioVoice && p.audioSize) b.className = 'has-audio';
+      b.setAttribute('aria-label', (i + 1) + '쪽' + (i === readerIndex ? ' (지금 쪽)' : ''));
+      b.addEventListener('click', () => readerGo(i));
+      readerPageChips.appendChild(b);
+    });
+  }
+
+  function readerGo(i) {
+    if (!readerPages.length) return;
+    if (i < 0 || i > readerPages.length - 1) return;
+    if (i === readerIndex) return;
+    if (speaking) stopSpeech(false);
+    readerPlayingId = null;
+    readerIndex = i;
+    renderReader();
+  }
+
+  async function readerPlayPage(opts) {
+    const o = opts || {};
+    const page = readerPages[readerIndex];
+    if (!page) return;
+    if (!String(page.text || '').trim()) return;
+    if (o.forceMake) {
+      if (!apiKey) { toast('API 키를 넣으면 구연 목소리를 만들어 저장할 수 있어요'); return; }
+      if (storedTtsMode() !== 'gemini') { toast('설정에서 ‘Gemini 구연 목소리’를 골라야 만들어요'); return; }
+    }
+    unlockAudio();
+    readerPlayingId = page.id;
+    updateButtons();
+    await speakPage(page, {
+      retry: !!o.forceMake,
+      forceTts: !!o.forceMake,
+      onDone: onReaderPageDone
+    });
+    if (!speaking) readerPlayingId = null;
+    if (!libReaderView.hidden) renderReader();
+  }
+
+  function onReaderPageDone() {
+    if (!sheetOpen || !readerBook) return;
+    if (continuousOn && readerIndex < readerPages.length - 1) {
+      readerIndex += 1;
+      readerPlayingId = null;
+      renderReader();
+      readerPlayPage({});
+    } else {
+      readerPlayingId = null;
+      renderReader();
+    }
+  }
+
+  // ── 책장 화면 이벤트 ──
+  openLibraryBtn.addEventListener('click', openLibrary);
+  libClose.addEventListener('click', closeLibrary);
+  curBookTitle.addEventListener('click', async () => {
+    if (!currentBook) { toast('책을 읽으면 자동으로 새 책이 만들어져요'); return; }
+    await promptRenameBook(currentBook.id);
+    if (sheetOpen) renderLibrary();
+  });
+  newBookBtn.addEventListener('click', () => {
+    if (!currentBook) { toast('새 책을 준비하고 있어요 — 다음에 읽는 쪽이 첫 쪽이 돼요'); return; }
+    setCurrentBook(null);
+    toast('새 책을 시작해요 — 다음에 읽는 쪽부터 여기에 기억해요');
+  });
+  aiAgainBtn.addEventListener('click', () => {
+    if (!stream || video.readyState < 2 || !video.videoWidth) { toast('카메라가 켜져 있을 때 다시 읽을 수 있어요'); return; }
+    unlockAudio();
+    lastGeminiCall = 0;
+    captureAndRead('manual', { forceAi: true });
+  });
+  readerBack.addEventListener('click', () => {
+    if (speaking) stopSpeech(false);
+    readerPlayingId = null;
+    showListView();
+    renderLibrary();
+  });
+  readerPrev.addEventListener('click', () => readerGo(readerIndex - 1));
+  readerNext.addEventListener('click', () => readerGo(readerIndex + 1));
+  readerPlay.addEventListener('click', () => {
+    const page = readerPages[readerIndex];
+    if (!page) return;
+    if (speaking && readerPlayingId === page.id) { stopSpeech(false); readerPlayingId = null; renderReader(); return; }
+    readerPlayPage({});
+  });
+  readerMake.addEventListener('click', () => { readerPlayPage({ forceMake: true }); });
+  readerContinuous.checked = continuousOn;
+  readerContinuous.addEventListener('change', () => {
+    continuousOn = !!readerContinuous.checked;
+    LS.set(CONTINUOUS_STORAGE, continuousOn ? '1' : '0');
+  });
+  readerDelPage.addEventListener('click', async () => {
+    const page = readerPages[readerIndex];
+    if (!readerBook || !page) return;
+    const ok = await askDialog({
+      title: '이 쪽 삭제',
+      message: '《' + readerBook.title + '》 ' + page.pageNum + '쪽을 지울까요?\n기억한 글과 목소리가 지워져요.',
+      okText: '삭제', danger: true
+    });
+    if (!ok) return;
+    if (speaking) stopSpeech(false);
+    readerPlayingId = null;
+    await library.deletePage(page.id);
+    if (badgeState && badgeState.pageId === page.id) setMemBadge(null, null, null);
+    if (lastPageId === page.id) lastPageId = null;
+    const pages = await library.getBookPages(readerBook.id);
+    readerPages = pages;
+    readerBook = (await library.getBook(readerBook.id)) || readerBook;
+    if (readerIndex > pages.length - 1) readerIndex = pages.length - 1;
+    if (readerIndex < 0) readerIndex = 0;
+    toast('쪽을 지웠어요');
+    renderReader();
+    renderLibrary();
+  });
+  clearAudioBtn.addEventListener('click', clearAudioFlow);
+
+  library.onChange(() => {
+    refreshCurrentBookFromLibrary();
+    if (sheetOpen) renderLibrary();
+  });
+
+  async function initLibrary() {
+    let mode = 'idb';
+    try { mode = await library.init(); } catch { mode = library.mode; }
+    if (mode === 'memory') updateBookBarNote();
+    const savedId = LS.get(CUR_BOOK_STORAGE, '');
+    if (savedId) {
+      const b = await library.getBook(savedId);
+      if (b) currentBook = b; else LS.remove(CUR_BOOK_STORAGE);
+    }
+    renderBookBar();
+    await refreshLibraryCount();
+    return mode;
+  }
+
+  function ensureLibraryReady() {
+    if (!libraryReadyPromise) libraryReadyPromise = initLibrary();
+    return libraryReadyPromise;
   }
 
   // ─────────────────────────────────────────────
@@ -820,6 +2103,7 @@
     if (!stream || video.readyState < 2 || !video.videoWidth) return;
     let cur;
     try { cur = readLuma(); } catch { return; }
+    if (sheetOpen) { prevLuma = cur; return; }   // 책장 화면을 보는 동안에는 자동 촬영·읽기를 쉰다
     if (!prevLuma) { prevLuma = cur; return; }
     const diff = meanAbsDiff(cur, prevLuma);
     prevLuma = cur;
@@ -846,6 +2130,7 @@
       const elapsed = now - settleStart;
       if (autoOn && !busy && !speaking) {
         if (apiKey) setStatus('settling', '움직이지 않고 있어요... (자동 인식)', elapsed / HOLD_MS);
+        else if (libraryBookCount > 0) setStatus('settling', '기억한 쪽인지 살펴보는 중... (자동 인식)', elapsed / HOLD_MS);
         else setStatus('watch', 'API 키를 넣으면 자동으로 읽어요 — ‘이 쪽 읽어 줘’를 눌러 키 설정');
       }
       if (autoOn && !busy && elapsed >= HOLD_MS) {
@@ -1085,17 +2370,20 @@
   }
 
   // 캐시(최대 32개 · 10분) → 디바운스(0.6초) → Gemini 호출
-  async function readPage(frame, signal) {
+  async function readPage(frame, signal, opts) {
+    const o = opts || {};
     const key = cacheKeyFor(frame);
     const now = Date.now();
-    const hit = cache.get(key);
-    if (hit) {
-      if (now - hit.ts < CACHE_TTL_MS) {
-        cache.delete(key);            // 최근 사용으로 갱신(LRU)
-        cache.set(key, hit);
-        return Object.assign({}, hit.result, { cached: true });
+    if (!o.noCache) {
+      const hit = cache.get(key);
+      if (hit) {
+        if (now - hit.ts < CACHE_TTL_MS) {
+          cache.delete(key);            // 최근 사용으로 갱신(LRU)
+          cache.set(key, hit);
+          return Object.assign({}, hit.result, { cached: true });
+        }
+        cache.delete(key);
       }
-      cache.delete(key);
     }
 
     if (now - lastGeminiCall < DEBOUNCE_MS) {
@@ -1127,23 +2415,24 @@
   // ─────────────────────────────────────────────
   // 사진을 찍어 읽기
   // ─────────────────────────────────────────────
-  async function captureAndRead(reason) {
+  async function captureAndRead(reason, opts) {
     if (busy) return;
     if (!stream || video.readyState < 2 || !video.videoWidth) {
       setStatus('error', '카메라가 아직 준비되지 않았어요');
       return;
     }
 
-    // 키가 없으면 데모 모드 → 키 설정 상자를 열어 안내
-    if (!apiKey) {
-      handleNoKey();
-      return;
-    }
-
     const frame = grabFrame();
     if (!frame) { setStatus('error', '사진을 찍지 못했어요 — 다시 시도해 주세요'); return; }
+    return processCapturedFrame(frame, reason, opts);
+  }
 
-    if (reason === 'auto' && lastPhash && hamming(frame.phash, lastPhash) <= SAME_PAGE_DIST) {
+  // 찍은 프레임 처리: ① 기억한 쪽이면 API 없이 바로 재생 → ② 없으면 Gemini OCR(+TTS)
+  async function processCapturedFrame(frame, reason, opts) {
+    if (busy) return;
+    const o = opts || {};
+
+    if (reason === 'auto' && !o.forceAi && lastPhash && hamming(frame.phash, lastPhash) <= SAME_PAGE_DIST) {
       // 방금 읽은 쪽과 같은 쪽 → API 호출 없이 건너뜀
       setStatus('watch', '같은 쪽이에요 — 쪽을 넘기면 다시 읽어요');
       return;
@@ -1153,19 +2442,43 @@
     settleStart = 0;
     busy = true;
     // 읽어 주던 소리는 여기서 끊지 않는다 — 새 쪽 글이 확인되면 그때 바꿔 읽는다.
-    setStatus('reading', '글자를 읽고 있어요...');
     updateButtons();
+
+    // ① 기억한 쪽 찾기 — 현재 책 우선, 없으면 전체 책. 있으면 Gemini OCR·TTS 없이 바로 보여 주고 읽는다.
+    let match = null;
+    if (!o.forceAi) {
+      setStatus('reading', '기억한 쪽인지 찾고 있어요...');
+      try {
+        match = await library.findByDhash(frame.phash, { preferBookId: currentBook ? currentBook.id : '', maxDist: MEM_MATCH_DIST });
+      } catch { match = null; }
+    }
+    if (match) {
+      busy = false;
+      await handleMemoryHit(match, frame, reason);
+      updateButtons();
+      return;
+    }
+
+    // ② 키가 없으면 데모 모드 → 키 설정 상자를 열어 안내
+    if (!apiKey) {
+      busy = false;
+      handleNoKey();
+      updateButtons();
+      return;
+    }
+
+    setStatus('reading', '글자를 읽고 있어요...');
 
     const ctrl = new AbortController();
     inflight = ctrl;
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, REQUEST_TIMEOUT_MS);
     try {
-      const data = await readPage(frame, ctrl.signal);
+      const data = await readPage(frame, ctrl.signal, { noCache: !!o.forceAi });
       clearTimeout(timer);
       busy = false;
       if (inflight === ctrl) inflight = null;
-      handleResult(data, frame, reason);
+      await handleResult(data, frame, reason, o);
     } catch (e) {
       clearTimeout(timer);
       busy = false;
@@ -1191,7 +2504,45 @@
     }
   }
 
-  function handleResult(data, frame, reason) {
+  // 기억한 쪽을 카메라로 다시 비췄을 때 — OCR 없이 저장된 글, 같은 목소리의 저장 오디오가 있으면 TTS 없이 바로 재생
+  async function handleMemoryHit(match, frame, reason) {
+    const page = match.page;
+    const book = match.book;
+    lastPhash = frame.phash;
+    const prevBookId = currentBook ? currentBook.id : '';
+    if (prevBookId !== book.id) {
+      setCurrentBook(book);
+      if (prevBookId) toast('《' + book.title + '》 책으로 이어서 읽어요');
+      else toast('《' + book.title + '》 — 기억해 둔 책이에요');
+    }
+    lastText = page.text;
+    lastNote = page.note || '';
+    lastPageId = page.id;
+    lastMemoryMatch = { pageId: page.id, bookId: book.id };
+    setRecognized(lastText);
+    showNotice('');
+    const voice = storedTtsVoice();
+    const hasAudio = !!(page.audioVoice && page.audioSize && page.audioVoice === voice);
+    setMemBadge('recalled', book, page, hasAudio);
+    updateButtons();
+
+    // 책의 마지막 읽은 시각·쪽 갱신 (실패해도 읽기는 계속)
+    library.touchBook(book.id, {
+      lastPageIndex: Math.max(0, (page.pageNum || 1) - 1),
+      voice: storedTtsMode() === 'gemini' ? voice : ''
+    }).then((b) => {
+      if (b && currentBook && currentBook.id === b.id) { currentBook = b; renderBookBar(); }
+    }).catch(() => {});
+
+    await speakPage(page, {
+      doneStatus: { state: autoOn ? 'watch' : 'off', text: '기억한 쪽 — 다 읽었어요' },
+      speakingText: '기억한 쪽 — 읽는 중...'
+    });
+    updateButtons();
+  }
+
+  async function handleResult(data, frame, reason, opts) {
+    const o = opts || {};
     updateButtons();
     if (!data) {
       if (!speaking) setStatus('error', 'Gemini 응답을 이해하지 못했어요 — 다시 시도해 주세요');
@@ -1199,10 +2550,12 @@
     }
 
     lastPhash = frame.phash;
+    lastMemoryMatch = null;
 
     if (!data.has_text || !data.text) {
       stopSpeech(true);
-      lastText = ''; lastNote = data.note || '';
+      lastText = ''; lastNote = data.note || ''; lastPageId = null;
+      setMemBadge(null, null, null);
       setRecognized('(이 쪽에서는 글자를 찾지 못했어요)', { empty: true });
       showNotice((data.note ? data.note + '\n' : '') + '그림만 있는 쪽이거나 글자가 흐려요. 책을 화면에 꽉 차게, 그림자 없이 비춰 주세요.');
       setStatus('watch', '글자를 못 찾았어요 — 가까이 비춰 주세요');
@@ -1210,18 +2563,64 @@
       return;
     }
 
-    // 자동 인식이 방금 읽은 쪽과 같은 글을 다시 받은 경우 → 다시 읽지 않음
-    if (reason === 'auto' && data.text === lastText) {
+    // 자동 인식이 방금 읽은 쪽과 같은 글을 다시 받은 경우 → 다시 읽지 않음 (기억에는 남긴다)
+    const sameAuto = reason === 'auto' && !o.forceAi && data.text === lastText;
+
+    // 읽은 쪽을 지금 책에 자동으로 기억 (IndexedDB, 실패해도 읽어 주기는 계속)
+    let saved = null;
+    try {
+      saved = await library.recordPage({
+        bookId: currentBook ? currentBook.id : '',
+        text: data.text,
+        dhash: frame.phash,
+        note: data.note || '',
+        ocrModel: GEMINI_MODEL
+      });
+    } catch { saved = null; }
+
+    let page = null, book = null;
+    let saveFailNotice = '';
+    if (saved && saved.ok) {
+      page = saved.page; book = saved.book;
+      if (saved.createdBook) toast('새 책 《' + book.title + '》으로 기억하기 시작했어요');
+      currentBook = book;
+      LS.set(CUR_BOOK_STORAGE, book.id);
+      renderBookBar();
+      lastPageId = page.id;
+      const voice = storedTtsVoice();
+      const hasAudio = !!(page.audioVoice && page.audioSize && page.audioVoice === voice);
+      setMemBadge('saved', book, page, hasAudio);
+      refreshLibraryCount();
+      if (quotaNote) setQuotaNote('');
+      if (saved.quota) {
+        setQuotaNote('저장 공간이 부족해 책 정보를 완전히 기억하지 못했어요. ‘읽은 책’에서 오디오만 비우면 공간이 생겨요.');
+      }
+    } else if (saved && saved.quota) {
+      setQuotaNote('휴대폰 저장 공간이 부족해 이 쪽을 기억하지 못했어요. ‘읽은 책’에서 오디오만 비우면 공간이 생겨요.');
+      saveFailNotice = '휴대폰 저장 공간이 부족해 이 쪽을 기억하지 못했어요. 이번에는 그대로 읽어 줄게요. ‘📚 읽은 책 → 오디오만 비우기’로 공간을 비워 보세요.';
+    } else if (saved && saved.ok === false && !saved.empty) {
+      setQuotaNote('이 쪽을 기기에 기억하지 못했어요. 저장 공간을 확인해 주세요.');
+      saveFailNotice = '이 쪽을 기기에 기억하지 못했어요. 이번에는 그대로 읽어 줄게요.';
+    }
+
+    if (sameAuto) {
       if (speaking) setStatus('speaking', '읽는 중...');
       else setStatus('watch', '같은 쪽이에요 — 쪽을 넘기면 다시 읽어요');
+      updateButtons();
       return;
     }
 
     lastText = data.text;
     lastNote = data.note || '';
     setRecognized(lastText);
-    showNotice(lastNote ? '읽다가 흐렸던 부분: ' + lastNote : '');
-    speak(lastText);
+    showNotice(lastNote ? '읽다가 흐렸던 부분: ' + lastNote : saveFailNotice);
+    updateButtons();
+    if (page) {
+      // forceAi(AI로 다시 읽기)면 기억한 오디오를 건너뛰고 새로 만들며, 성공하면 덮어쓴다
+      await speakPage(page, o.forceAi ? { retry: true, forceTts: true } : {});
+    } else {
+      speak(lastText, o.forceAi ? { retry: true } : {});
+    }
     updateButtons();
   }
 
@@ -1527,6 +2926,7 @@
       if (token !== speakToken) return;
       releaseTtsUrl();
       finishSpeaking(o.doneStatus);
+      if (typeof o.onDone === 'function') { try { o.onDone(); } catch {} }
     };
     a.onerror = () => {
       if (token !== speakToken) return;
@@ -1535,7 +2935,7 @@
     };
     a.src = url;
     try { a.playbackRate = getPlaybackRate(); } catch {}
-    setStatus('speaking', '읽는 중...');
+    setStatus('speaking', o.speakingText || '읽는 중...');
     updateButtons();
 
     let p = null;
@@ -1607,6 +3007,7 @@
       ttsCache.set(key, entry);
       while (ttsCache.size > TTS_CACHE_MAX) ttsCache.delete(ttsCache.keys().next().value);
       ttsFailUntil = 0;
+      if (o.pageId) persistPageAudio(o.pageId, voice, norm.bytes, norm.mime);
       playSpeechBlob(entry, token, Object.assign({ text: text }, o));
     } catch (e) {
       clearTimeout(timer);
@@ -1639,7 +3040,7 @@
     const useRate = isFinite(r) ? r : 0.95;
 
     speaking = true;
-    setStatus('speaking', '읽는 중...');
+    setStatus('speaking', o.speakingText || '읽는 중...');
     updateButtons();
 
     // Chrome: cancel 직후 바로 speak하면 첫 문장이 묻히는 경우가 있어 살짝 늦춘다
@@ -1659,7 +3060,10 @@
         };
         u.onend = () => {
           if (token !== speakToken) return;
-          if (i === chunks.length - 1) finishSpeaking(o.doneStatus);
+          if (i === chunks.length - 1) {
+            finishSpeaking(o.doneStatus);
+            if (typeof o.onDone === 'function') { try { o.onDone(); } catch {} }
+          }
         };
         u.onerror = (ev) => {
           if (token !== speakToken) return;
@@ -1714,9 +3118,15 @@
 
   readBtn.addEventListener('click', () => { unlockAudio(); captureAndRead('manual'); });
 
-  replayBtn.addEventListener('click', () => {
-    if (lastText) { unlockAudio(); speak(lastText, { retry: true }); return; }
-    toast('아직 읽은 쪽이 없어요');
+  replayBtn.addEventListener('click', async () => {
+    if (!lastText) { toast('아직 읽은 쪽이 없어요'); return; }
+    unlockAudio();
+    if (lastPageId) {
+      // 기억한 쪽이면 저장된 목소리부터 찾아 API 없이 재생
+      const page = await library.getPage(lastPageId);
+      if (page && page.text === lastText) { await speakPage(page, { retry: true }); return; }
+    }
+    speak(lastText, { retry: true });
   });
 
   stopBtn.addEventListener('click', () => {
@@ -1836,6 +3246,7 @@
   updateKeyUI();
   if (!apiKey) keyCard.open = true;
   updateButtons();
+  ensureLibraryReady();
 })();
 </script>
 </body>
