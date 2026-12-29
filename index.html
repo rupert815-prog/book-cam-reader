@@ -268,6 +268,21 @@
   .bookbar-btns .chip { flex: 1 1 0; min-width: 0; background: var(--card); }
   .bookbar-note { margin: 0; font-size: .78rem; font-weight: 600; color: var(--danger); line-height: 1.45; }
   .bookbar-note[hidden] { display: none; }
+  .bookbar-cover {
+    flex: none; width: 46px; height: 60px; padding: 0; border-radius: 9px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--accent-soft); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bookbar-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bookbar-cover img[hidden] { display: none; }
+  .bookbar-cover-emoji { font-size: 1.35rem; line-height: 1; opacity: .8; }
+  .bookbar-cover-emoji[hidden] { display: none; }
+  .bookbar-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+  .bookbar-nudge {
+    align-self: flex-start; min-height: 34px; padding: 0 11px; font-size: .78rem; font-weight: 800;
+    background: var(--accent-soft); border-color: transparent; color: var(--ink);
+  }
+  .bookbar-nudge[hidden] { display: none; }
 
   .mem-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
   .mem-row[hidden] { display: none; }
@@ -308,9 +323,20 @@
   .lib-storage-text { margin: 0; font-size: .84rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
   .book-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .book-item {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px;
     display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
   }
+  .book-card { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+  .book-cover {
+    flex: none; width: 68px; height: 92px; padding: 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--accent-soft); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .book-cover img[hidden] { display: none; }
+  .book-cover-ph { font-size: 1.7rem; line-height: 1; opacity: .75; }
+  .book-cover-ph[hidden] { display: none; }
+  .book-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .book-item-title {
     margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink);
     font: 800 1.02rem/1.3 var(--font); text-align: left; cursor: pointer; overflow-wrap: anywhere;
@@ -325,7 +351,17 @@
 
   .reader { gap: 12px; }
   .reader-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .reader-book-title { font-weight: 800; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reader-top .chip { flex: none; }
+  .reader-cover {
+    flex: none; width: 38px; height: 52px; padding: 0; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--accent-soft); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .reader-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .reader-cover img[hidden] { display: none; }
+  .reader-cover-emoji { font-size: 1.15rem; line-height: 1; opacity: .8; }
+  .reader-cover-emoji[hidden] { display: none; }
+  .reader-book-title { flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .reader-progress { margin: 0; font-size: .82rem; font-weight: 800; color: var(--accent); }
   .reader-text {
     min-height: 110px; max-height: 38dvh; overflow-y: auto; padding: 14px; border-radius: 16px;
@@ -341,7 +377,7 @@
   }
   .reader-chips button.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
   .reader-chips button:disabled { opacity: .35; cursor: default; }
-  .reader-foot { display: flex; justify-content: flex-end; }
+  .reader-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
   .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 10, 5, .6); }
   .modal[hidden] { display: none; }
@@ -358,6 +394,37 @@
     background: var(--bg); color: var(--ink); font: 700 1rem/1.3 var(--font);
   }
   .modal-input[hidden] { display: none; }
+
+  /* ── 표지 사진 · 책 제목 등록/변경 ─────────── */
+  .cover-panel { max-width: 440px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .cover-preview {
+    width: 132px; height: 176px; margin: 0 auto; flex: none; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--accent-soft); box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cover-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover-preview img[hidden] { display: none; }
+  .cover-preview-empty { padding: 8px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+  .cover-preview-empty[hidden] { display: none; }
+  .cover-sources { display: flex; gap: 8px; }
+  .cover-sources .chip { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 10px; font-size: .86rem; line-height: 1.2; text-align: center; background: var(--bg); }
+  .cover-sources .chip[hidden] { display: none; }
+  .cover-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  .cover-status {
+    margin: 0; padding: 9px 12px; border-radius: 12px; font-size: .84rem; font-weight: 700; line-height: 1.5;
+    background: var(--accent-soft); color: var(--ink); overflow-wrap: anywhere;
+  }
+  .cover-status[hidden] { display: none; }
+  .cover-status.ok { background: rgba(46, 125, 79, .16); }
+  .cover-status.warn { background: rgba(179, 38, 30, .13); }
+  .cover-field { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; font-weight: 700; }
+  .cover-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cover-actions .btn { min-height: 48px; }
+  .cover-skip {
+    min-height: 42px; width: 100%; background: transparent; border: 1px dashed var(--line); color: var(--muted);
+    border-radius: 14px; font: 700 .86rem/1.2 var(--font); cursor: pointer; touch-action: manipulation;
+  }
+  .cover-skip[hidden] { display: none; }
 
   @media (min-width: 640px) {
     .sheet { align-items: center; padding: 24px; }
@@ -421,8 +488,15 @@
   <div class="side">
     <section class="bookbar" id="bookBar" aria-label="지금 읽는 책">
       <div class="bookbar-top">
-        <span class="bookbar-label">지금 읽는 책</span>
-        <button type="button" class="bookbar-title none" id="curBookTitle" title="읽으면 자동으로 새 책이 만들어져요">아직 없음 — 읽으면 자동으로 새 책을 만들어요</button>
+        <button type="button" class="bookbar-cover" id="curBookCover" title="표지·제목 등록/변경" aria-label="표지·제목 등록 또는 변경">
+          <img id="curBookCoverImg" alt="책 표지" hidden>
+          <span class="bookbar-cover-emoji" id="curBookCoverEmoji" aria-hidden="true">📖</span>
+        </button>
+        <div class="bookbar-info">
+          <span class="bookbar-label">지금 읽는 책</span>
+          <button type="button" class="bookbar-title none" id="curBookTitle" title="읽으면 자동으로 새 책이 만들어져요">아직 없음 — 읽으면 자동으로 새 책을 만들어요</button>
+          <button type="button" class="chip bookbar-nudge" id="coverNudgeBtn" hidden>📷 표지·제목 등록</button>
+        </div>
       </div>
       <div class="bookbar-btns">
         <button type="button" class="chip" id="newBookBtn">＋ 새 책</button>
@@ -524,6 +598,10 @@
     <div class="sheet-body reader" id="libReaderView" hidden>
       <div class="reader-top">
         <button type="button" class="chip" id="readerBack">← 책장</button>
+        <button type="button" class="reader-cover" id="readerCover" title="표지·제목 바꾸기" aria-label="표지·제목 바꾸기">
+          <img id="readerCoverImg" alt="책 표지" hidden>
+          <span class="reader-cover-emoji" id="readerCoverEmoji" aria-hidden="true">📖</span>
+        </button>
         <span class="reader-book-title" id="readerTitle"></span>
       </div>
       <p class="reader-progress" id="readerProgress">0 / 0쪽</p>
@@ -544,9 +622,35 @@
       </label>
       <div class="reader-chips" id="readerPageChips" aria-label="쪽 고르기"></div>
       <div class="reader-foot">
+        <button type="button" class="chip" id="readerEditBtn">📷 표지·제목</button>
         <button type="button" class="chip danger" id="readerDelPage">이 쪽 삭제</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="coverModal" hidden role="dialog" aria-modal="true" aria-labelledby="coverHeading">
+  <div class="modal-panel cover-panel">
+    <h2 id="coverHeading" class="modal-title">표지·제목 등록</h2>
+    <div class="cover-preview" id="coverPreview">
+      <img id="coverPreviewImg" alt="표지 사진 미리보기" hidden>
+      <div class="cover-preview-empty" id="coverPreviewEmpty">표지 사진을 찍으면<br>여기에 보여요</div>
+    </div>
+    <div class="cover-sources">
+      <button type="button" class="chip" id="coverPickBtn">📷 표지 사진 찍기</button>
+      <button type="button" class="chip" id="coverShootBtn" hidden>📸 지금 화면 찍기</button>
+    </div>
+    <input type="file" id="coverFileInput" class="cover-file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+    <p class="cover-status" id="coverStatus" hidden></p>
+    <label class="cover-field" for="coverTitleInput">
+      <span>책 제목</span>
+      <input type="text" id="coverTitleInput" class="modal-input" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="예: 곰 세 마리">
+    </label>
+    <div class="cover-actions">
+      <button type="button" class="btn ghost" id="coverCancel">취소</button>
+      <button type="button" class="btn primary" id="coverSave">저장</button>
+    </div>
+    <button type="button" class="cover-skip" id="coverSkipBtn" hidden>사진 없이 새 책 시작</button>
   </div>
 </div>
 
@@ -599,6 +703,10 @@
   const DUP_PAGE_DIST = 5;    // 같은 책 안에서 같은 쪽을 중복 저장하지 않을 최대 해밍 거리
   const CUR_BOOK_STORAGE = 'bcr.curBook';        // 지금 읽는 책 id (localStorage)
   const CONTINUOUS_STORAGE = 'bcr.continuous';   // 책장 연속 읽기 토글
+  // ── 표지 사진 · 책 제목 (books 레코드에 함께 저장) ──
+  const COVER_MAX_SIDE = 360;        // 표지 썸네일 긴 변 최대 픽셀
+  const COVER_JPEG_Q = 0.72;         // 표지 썸네일 JPEG 품질
+  const COVER_TITLE_TIMEOUT_MS = 20000;  // 표지에서 제목 찾기 응답 대기 최대 20초
 
   // ─────────────────────────────────────────────
   // Gemini — 백엔드 없이 브라우저에서 곧바로 호출
@@ -655,6 +763,31 @@
       note: { type: 'string' }
     },
     required: ['has_text', 'text']
+  };
+
+  // 표지 사진에서 책 제목만 뽑는 가벼운 호출 (같은 Gemini 키·모델 사용)
+  const COVER_PROMPT = `너는 그림책 표지 판독기야.
+첨부한 사진은 어른이 휴대폰·태블릿 카메라로 그림책의 앞표지를 찍은 사진이야.
+사진에서 이 책의 '제목'만 뽑아 줘.
+
+규칙:
+1. 표지에 가장 크게, 눈에 띄게 인쇄된 책 제목을 한국어 원문 그대로 적어.
+2. 작가·그린이·옮긴이 이름, 출판사·브랜드·시리즈 이름, 광고 문구·수상 문구·추천사, 바코드·가격·ISBN·스티커·권장 연령·로고는 제목이 아니니 빼.
+3. 제목이 두 줄 이상이면 띄어쓰기로 자연스럽게 한 줄로 이어 줘. 부제(예: “— 여름 이야기”)가 함께 보이면 ‘제목: 부제’처럼 이어 적어도 좋아.
+4. 사진이 90°·180°·270° 돌아가 있거나 살짝 기울어져 있으면 바로 세워서 읽어.
+5. 띠지(띠)가 둘러져 있으면 띠지의 문구가 아니라 책 표지의 제목을 우선해. 다만 띠지에만 제목이 크게 보이면 그 제목을 적어.
+6. 제목을 읽을 수 없으면 title을 빈 문자열로 해. 지어내지 마.
+
+반드시 아래 모양의 JSON 객체 하나로만 답해:
+{"title": "책 제목", "confidence": "high"}`;
+
+  const COVER_RESPONSE_SCHEMA = {
+    type: 'object',
+    properties: {
+      title: { type: 'string' },
+      confidence: { type: 'string' }
+    },
+    required: ['title']
   };
 
   // ─────────────────────────────────────────────
@@ -730,6 +863,26 @@
   const modalInput = $('#modalInput');
   const modalCancel = $('#modalCancel');
   const modalOk = $('#modalOk');
+  const curBookCover = $('#curBookCover');
+  const curBookCoverImg = $('#curBookCoverImg');
+  const curBookCoverEmoji = $('#curBookCoverEmoji');
+  const coverNudgeBtn = $('#coverNudgeBtn');
+  const readerCover = $('#readerCover');
+  const readerCoverImg = $('#readerCoverImg');
+  const readerCoverEmoji = $('#readerCoverEmoji');
+  const readerEditBtn = $('#readerEditBtn');
+  const coverModal = $('#coverModal');
+  const coverHeading = $('#coverHeading');
+  const coverPreviewImg = $('#coverPreviewImg');
+  const coverPreviewEmpty = $('#coverPreviewEmpty');
+  const coverPickBtn = $('#coverPickBtn');
+  const coverShootBtn = $('#coverShootBtn');
+  const coverFileInput = $('#coverFileInput');
+  const coverStatus = $('#coverStatus');
+  const coverTitleInput = $('#coverTitleInput');
+  const coverCancel = $('#coverCancel');
+  const coverSave = $('#coverSave');
+  const coverSkipBtn = $('#coverSkipBtn');
 
   // ─────────────────────────────────────────────
   // 상태
@@ -771,6 +924,13 @@
   let readerPlayingId = null;
   let continuousOn = LS.get(CONTINUOUS_STORAGE, '1') !== '0';
   let libraryReadyPromise = null;
+
+  // 표지 사진·제목 등록/변경 시트 상태
+  let coverOpen = false;
+  let coverDraft = null;      // { mode:'new'|'edit', bookId, autoTitle, titleDirty, coverDataUrl, b64, mime, coverDhash, coverW, coverH, coverChanged, hadCover, hadTitle }
+  let coverToken = 0;         // 표지 제목 인식 응답이 지금 시트의 것인지 구분
+  let coverDetectCtrl = null; // 진행 중인 표지 제목 인식 AbortController
+  let coverSaving = false;
 
   // 클라이언트 메모리 캐시(최대 32개, 10분) + 디바운스
   const cache = new Map();   // cacheKey → { ts: number, result: object }
@@ -842,7 +1002,8 @@
 
   // ─────────────────────────────────────────────
   // 읽은 책 기억 — IndexedDB 영구 저장소 (실패 시 메모리 모드로 안전 폴백)
-  //   books : { id, title, createdAt, updatedAt, pageCount, lastPageIndex(0부터), voice, coverHash }
+  //   books : { id, title, createdAt, updatedAt, pageCount, lastPageIndex(0부터), voice, coverHash,
+  //             coverDataUrl, coverDhash, coverW, coverH, coverTs }
   //   pages : { id, bookId, pageNum(1부터), text, dhash, note, createdAt, updatedAt, ocrModel,
   //             audioMime, audioSize, audioVoice, audioTs }
   //   audio : { pageId, voice, mime, bytes(ArrayBuffer), size, ts }
@@ -1088,10 +1249,56 @@
         pageCount: 0,
         lastPageIndex: -1,
         voice: o.voice || storedTtsVoice(),
-        coverHash: ''
+        coverHash: '',
+        // 표지 사진(작게 줄인 JPEG data URL)과 그 지각 해시. 예전 책 레코드에는 이 필드가 없어도 그대로 동작한다.
+        coverDataUrl: o.coverDataUrl || '',
+        coverDhash: o.coverDhash || '',
+        coverW: o.coverW || 0,
+        coverH: o.coverH || 0,
+        coverTs: o.coverDataUrl ? now : 0
       };
       const r = await saveBook(book);
       return { ok: !!r.ok, quota: !!r.quota, book: book };
+    }
+
+    // 책의 표지 사진·제목을 한 번에 고친다. 넘긴 필드만 바뀐다.
+    async function setBookCoverAndTitle(id, opts) {
+      const book = await getBook(id);
+      if (!book) return { ok: false, missing: true };
+      const o = opts || {};
+      if (typeof o.title === 'string') {
+        const t = o.title.trim().slice(0, 60);
+        if (t) book.title = t;
+      }
+      if (typeof o.coverDataUrl === 'string') {
+        const now = o.now || Date.now();
+        book.coverDataUrl = o.coverDataUrl;
+        book.coverDhash = o.coverDhash || '';
+        book.coverW = o.coverW || 0;
+        book.coverH = o.coverH || 0;
+        book.coverTs = o.coverDataUrl ? now : 0;
+      }
+      book.updatedAt = o.now || Date.now();
+      const r = await saveBook(book);
+      return { ok: !!r.ok, quota: !!r.quota, book: book };
+    }
+
+    // 카메라가 비춘 화면이 어느 책의 표지와 같은지 찾는다 (표지를 비추면 그 책으로 바꿔 주려고).
+    // 쪽 기억 찾기와 같은 엄격한 해밍 거리(MEM_MATCH_DIST)를 쓴다.
+    async function findByCoverDhash(dhash, opts) {
+      const o = opts || {};
+      if (!dhash || /^0+$/.test(dhash)) return null;
+      const maxDist = typeof o.maxDist === 'number' ? o.maxDist : MEM_MATCH_DIST;
+      const books = await listBooks();
+      let best = null;
+      for (const b of books) {
+        if (!b.coverDhash || b.coverDhash.length !== dhash.length) continue;
+        const dist = hamming(dhash, b.coverDhash);
+        if (dist > maxDist) continue;
+        if (!best || dist < best.dist) best = { book: b, dist: dist };
+      }
+      if (!best) return null;
+      return { book: best.book, dist: best.dist };
     }
 
     async function renameBook(id, title) {
@@ -1314,9 +1521,11 @@
       getPage: getPage,
       createBook: createBook,
       renameBook: renameBook,
+      setBookCoverAndTitle: setBookCoverAndTitle,
       deleteBook: deleteBook,
       recordPage: recordPage,
       findByDhash: findByDhash,
+      findByCoverDhash: findByCoverDhash,
       touchBook: touchBook,
       saveAudio: saveAudio,
       getAudio: getAudio,
@@ -1352,15 +1561,40 @@
     updateBookBarNote();
   }
 
+  function isDefaultBookTitle(title) {
+    return /^새 그림책 \d+\/\d+ \d\d:\d\d$/.test(String(title || '').trim());
+  }
+
+  // 이미지 요소에 표지 썸네일을 넣거나(있으면) 빈 자리 이모지를 보여 준다(없으면).
+  function setCoverVisual(imgEl, phEl, dataUrl, altText) {
+    if (dataUrl) {
+      imgEl.src = dataUrl;
+      imgEl.hidden = false;
+      if (phEl) phEl.hidden = true;
+      if (altText !== undefined) { try { imgEl.alt = altText; } catch {} }
+    } else {
+      try { imgEl.removeAttribute('src'); } catch {}
+      imgEl.hidden = true;
+      if (phEl) phEl.hidden = false;
+    }
+  }
+
   function renderBookBar() {
     if (currentBook) {
       curBookTitle.textContent = '《' + currentBook.title + '》 · ' + (currentBook.pageCount || 0) + '쪽';
       curBookTitle.classList.remove('none');
-      curBookTitle.title = '눌러서 책 제목 바꾸기';
+      curBookTitle.title = '눌러서 표지·제목 등록/변경';
+      setCoverVisual(curBookCoverImg, curBookCoverEmoji, currentBook.coverDataUrl, '《' + currentBook.title + '》 표지');
+      const needCover = !currentBook.coverDataUrl;
+      const needTitle = isDefaultBookTitle(currentBook.title);
+      coverNudgeBtn.hidden = !(needCover || needTitle);
+      coverNudgeBtn.textContent = needCover ? '📷 표지·제목 등록' : '✏️ 제목 등록';
     } else {
       curBookTitle.textContent = '아직 없음 — 읽으면 자동으로 새 책을 만들어요';
       curBookTitle.classList.add('none');
       curBookTitle.title = '읽으면 자동으로 새 책이 만들어져요';
+      setCoverVisual(curBookCoverImg, curBookCoverEmoji, '', '');
+      coverNudgeBtn.hidden = true;
     }
     updateBookBarNote();
   }
@@ -1374,10 +1608,14 @@
   }
 
   async function refreshCurrentBookFromLibrary() {
-    if (currentBook) {
-      const b = await library.getBook(currentBook.id);
-      if (b) currentBook = b;
-      else { currentBook = null; LS.remove(CUR_BOOK_STORAGE); }
+    // 읽는 도중 ‘지금 읽는 책’이 바뀌었으면(새 책 저장 등) 늦게 돌아온 옛 책 정보로 덮어쓰지 않는다.
+    const id = currentBook ? currentBook.id : '';
+    if (id) {
+      const b = await library.getBook(id);
+      if (currentBook && currentBook.id === id) {
+        if (b) currentBook = b;
+        else { currentBook = null; LS.remove(CUR_BOOK_STORAGE); }
+      }
     }
     renderBookBar();
     await refreshLibraryCount();
@@ -1574,12 +1812,36 @@
     li.className = 'book-item';
     li.dataset.bookId = book.id;
 
+    const top = document.createElement('div');
+    top.className = 'book-card';
+
+    const coverBtn = document.createElement('button');
+    coverBtn.type = 'button';
+    coverBtn.className = 'book-cover';
+    coverBtn.title = '표지·제목 바꾸기';
+    coverBtn.setAttribute('aria-label', '《' + book.title + '》 표지·제목 바꾸기');
+    const coverImg = document.createElement('img');
+    coverImg.alt = '《' + book.title + '》 표지';
+    if (book.coverDataUrl) { coverImg.src = book.coverDataUrl; } else { coverImg.hidden = true; }
+    const coverPh = document.createElement('span');
+    coverPh.className = 'book-cover-ph';
+    coverPh.setAttribute('aria-hidden', 'true');
+    coverPh.textContent = '📖';
+    if (book.coverDataUrl) coverPh.hidden = true;
+    coverBtn.appendChild(coverImg);
+    coverBtn.appendChild(coverPh);
+    coverBtn.addEventListener('click', () => { openCoverSheet('edit', book.id); });
+    top.appendChild(coverBtn);
+
+    const info = document.createElement('div');
+    info.className = 'book-info';
+
     const titleBtn = document.createElement('button');
     titleBtn.type = 'button';
     titleBtn.className = 'book-item-title';
     titleBtn.textContent = '《' + book.title + '》';
     titleBtn.addEventListener('click', () => openReader(book.id));
-    li.appendChild(titleBtn);
+    info.appendChild(titleBtn);
 
     const meta = document.createElement('div');
     meta.className = 'book-item-meta';
@@ -1587,7 +1849,9 @@
     if (book.updatedAt) parts.push('마지막 읽기 ' + formatWhen(book.updatedAt));
     parts.push(audioBytes ? '🔊 ' + formatBytes(audioBytes) : '🔇 저장된 목소리 없음');
     meta.textContent = parts.join(' · ');
-    li.appendChild(meta);
+    info.appendChild(meta);
+    top.appendChild(info);
+    li.appendChild(top);
 
     const actions = document.createElement('div');
     actions.className = 'book-item-actions';
@@ -1595,10 +1859,11 @@
     openBtn.type = 'button'; openBtn.className = 'btn primary'; openBtn.textContent = '이어 읽기';
     openBtn.addEventListener('click', () => openReader(book.id));
     actions.appendChild(openBtn);
-    const renameBtn = document.createElement('button');
-    renameBtn.type = 'button'; renameBtn.className = 'chip'; renameBtn.textContent = '제목 수정';
-    renameBtn.addEventListener('click', async () => { await promptRenameBook(book.id); if (sheetOpen) renderLibrary(); });
-    actions.appendChild(renameBtn);
+    const coverEditBtn = document.createElement('button');
+    coverEditBtn.type = 'button'; coverEditBtn.className = 'chip';
+    coverEditBtn.textContent = book.coverDataUrl ? '표지·제목' : '📷 표지 등록';
+    coverEditBtn.addEventListener('click', () => { openCoverSheet('edit', book.id); });
+    actions.appendChild(coverEditBtn);
     const delBtn = document.createElement('button');
     delBtn.type = 'button'; delBtn.className = 'chip danger'; delBtn.textContent = '삭제';
     delBtn.addEventListener('click', () => deleteBookFlow(book));
@@ -1625,6 +1890,288 @@
     } else {
       toast('제목을 바꾸지 못했어요');
     }
+  }
+
+  // ─────────────────────────────────────────────
+  // 표지 사진 · 책 제목 등록/변경 시트
+  //   ① 지금 켜진 카메라 화면을 그대로 찍거나 ② 휴대폰 카메라·사진에서 골라
+  //   긴 변 360px 이하 JPEG로 줄여 미리 보여 주고, API 키가 있으면 Gemini로 표지 제목을 뽑아 제목 칸에 채운다.
+  //   제목 인식이 실패·시간 초과해도 사진과 제목은 바로 저장할 수 있다.
+  // ─────────────────────────────────────────────
+  function fitWithin(w, h, maxSide) {
+    const m = Math.max(w, h) || 1;
+    const s = Math.min(1, (maxSide || COVER_MAX_SIDE) / m);
+    return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)) };
+  }
+
+  // 사진·영상 한 프레임을 표지 썸네일로 줄여 JPEG data URL을 만들고, 같은 장면의 64비트 지각 해시를 구한다.
+  function makeCoverFromDrawable(src, sw, sh) {
+    if (!src || !sw || !sh) return null;
+    const size = fitWithin(sw, sh, COVER_MAX_SIDE);
+    const c = document.createElement('canvas');
+    c.width = size.w; c.height = size.h;
+    let dataUrl = '';
+    try {
+      const ctx = c.getContext('2d');
+      ctx.drawImage(src, 0, 0, size.w, size.h);
+      dataUrl = c.toDataURL('image/jpeg', COVER_JPEG_Q);
+    } catch { return null; }
+    const comma = String(dataUrl || '').indexOf(',');
+    if (comma < 0 || !/^data:image\/jpeg;base64,/.test(dataUrl)) return null;
+    const dhash = dHashFromDrawable(src, sw, sh);
+    return {
+      dataUrl: dataUrl,
+      b64: dataUrl.slice(comma + 1),
+      mime: 'image/jpeg',
+      width: size.w,
+      height: size.h,
+      dhash: dhash
+    };
+  }
+
+  // 표지 사진에서 표지 장면의 dHash를 구한다 (나중에 카메라로 표지를 비추면 그 책을 알아보게).
+  function dHashFromDrawable(src, sw, sh) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = PROC_W; c.height = PROC_H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(src, 0, 0, PROC_W, PROC_H);
+      const d = ctx.getImageData(0, 0, PROC_W, PROC_H).data;
+      const luma = new Float32Array(PROC_W * PROC_H);
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        luma[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      }
+      const h = dHashFromLuma(luma);
+      return /^0+$/.test(h) ? '' : h;
+    } catch { return ''; }
+  }
+
+  function isLiveVideo() {
+    try { return !!(stream && video.readyState >= 2 && video.videoWidth && video.videoHeight); } catch { return false; }
+  }
+
+  function setCoverStatus(text, kind) {
+    coverStatus.textContent = text || '';
+    coverStatus.hidden = !text;
+    coverStatus.className = 'cover-status' + (kind ? ' ' + kind : '');
+  }
+
+  function updateCoverPreview() {
+    const url = coverDraft && coverDraft.coverDataUrl;
+    if (url) {
+      coverPreviewImg.src = url;
+      coverPreviewImg.hidden = false;
+      coverPreviewEmpty.hidden = true;
+    } else {
+      try { coverPreviewImg.removeAttribute('src'); } catch {}
+      coverPreviewImg.hidden = true;
+      coverPreviewEmpty.hidden = false;
+    }
+    coverSkipBtn.hidden = !(coverDraft && coverDraft.mode === 'new');
+    coverShootBtn.hidden = !isLiveVideo();
+    coverPickBtn.textContent = url ? '📷 다시 찍기' : '📷 표지 사진 찍기';
+  }
+
+  async function openCoverSheet(mode, bookId) {
+    let book = null;
+    if (mode === 'edit') {
+      book = bookId ? await library.getBook(bookId) : null;
+      if (!book) { toast('책을 찾지 못했어요'); return; }
+      const hasCover = !!book.coverDataUrl;
+      coverDraft = {
+        mode: 'edit', bookId: book.id, autoTitle: book.title || '', titleDirty: false,
+        coverDataUrl: book.coverDataUrl || '', b64: '', mime: 'image/jpeg',
+        coverDhash: book.coverDhash || '', coverW: book.coverW || 0, coverH: book.coverH || 0,
+        coverChanged: false, hadCover: hasCover, hadTitle: book.title || ''
+      };
+      coverHeading.textContent = hasCover ? '표지·제목 바꾸기' : '표지·제목 등록';
+      coverTitleInput.value = book.title || '';
+      coverTitleInput.placeholder = '예: 곰 세 마리';
+      setCoverStatus(hasCover ? '표지를 다시 찍거나 제목을 고쳐 쓴 뒤 저장하세요.' : '표지 사진을 찍으면 책 제목을 자동으로 찾아 드려요.', 'info');
+    } else {
+      coverDraft = {
+        mode: 'new', bookId: '', autoTitle: '', titleDirty: false,
+        coverDataUrl: '', b64: '', mime: 'image/jpeg',
+        coverDhash: '', coverW: 0, coverH: 0,
+        coverChanged: false, hadCover: false, hadTitle: ''
+      };
+      coverHeading.textContent = '새 책 — 표지·제목 등록';
+      coverTitleInput.value = '';
+      coverTitleInput.placeholder = '예: 곰 세 마리 (비워 두면 새 그림책 이름으로)';
+      coverPreviewEmpty.innerHTML = '표지 사진을 찍으면<br>여기에 보여요';
+      setCoverStatus('표지를 찍으면 책 제목도 자동으로 찾아 드려요. 사진 없이 바로 읽기만 시작할 수도 있어요.', 'info');
+    }
+    coverToken++;
+    coverOpen = true;
+    coverSaving = false;
+    coverModal.hidden = false;
+    updateCoverPreview();
+  }
+
+  function closeCoverSheet() {
+    coverToken++;
+    if (coverDetectCtrl) { try { coverDetectCtrl.abort(); } catch {} coverDetectCtrl = null; }
+    coverOpen = false;
+    coverModal.hidden = true;
+    coverDraft = null;
+    coverSaving = false;
+  }
+
+  function applyCoverDraft(made) {
+    if (!coverDraft || !made || !made.dataUrl) return;
+    coverDraft.coverDataUrl = made.dataUrl;
+    coverDraft.b64 = made.b64 || '';
+    coverDraft.mime = made.mime || 'image/jpeg';
+    coverDraft.coverDhash = made.dhash || '';
+    coverDraft.coverW = made.width || 0;
+    coverDraft.coverH = made.height || 0;
+    coverDraft.coverChanged = true;
+    updateCoverPreview();
+    detectCoverTitle(made);
+  }
+
+  // ① 지금 켜져 있는 카메라 화면을 그대로 표지로 찍는다.
+  function grabCoverFromVideo() {
+    if (!coverDraft) return;
+    if (!isLiveVideo()) { toast('카메라가 켜져 있을 때 찍을 수 있어요'); updateCoverPreview(); return; }
+    const made = makeCoverFromDrawable(video, video.videoWidth, video.videoHeight);
+    if (!made) { toast('사진을 찍지 못했어요 — 다시 시도해 주세요'); return; }
+    applyCoverDraft(made);
+  }
+
+  // ② 휴대폰 카메라·갤러리에서 고른 사진 파일을 줄여 표지로 쓴다.
+  function handleCoverFile(file) {
+    if (!coverDraft || !file) return;
+    const type = String(file.type || '');
+    if (type && !/^image\//.test(type)) { toast('사진 파일을 골라 주세요'); return; }
+    let reader;
+    try { reader = new FileReader(); } catch { toast('이 브라우저에서는 사진을 읽지 못해요'); return; }
+    reader.onload = () => {
+      if (!coverDraft || !coverOpen) return;
+      let img;
+      try { img = new Image(); } catch { toast('사진을 열지 못했어요'); return; }
+      img.onload = () => {
+        if (!coverDraft || !coverOpen) return;
+        const w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+        if (!w || !h) { toast('사진 크기를 읽지 못했어요'); return; }
+        const made = makeCoverFromDrawable(img, w, h);
+        if (!made) { toast('사진을 표지로 만들지 못했어요'); return; }
+        applyCoverDraft(made);
+      };
+      img.onerror = () => { if (coverOpen) toast('사진을 열지 못했어요 — 다른 사진으로 다시 시도해 주세요'); };
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => { if (coverOpen) toast('사진을 읽지 못했어요'); };
+    try { reader.readAsDataURL(file); } catch { toast('사진을 읽지 못했어요'); }
+  }
+
+  // 표지 사진에서 제목을 찾는다. 실패해도 저장을 막지 않고 안내만 띄운다.
+  async function detectCoverTitle(made) {
+    const token = ++coverToken;
+    if (coverDetectCtrl) { try { coverDetectCtrl.abort(); } catch {} coverDetectCtrl = null; }
+    if (!apiKey) {
+      setCoverStatus('API 키가 없어 제목은 자동으로 찾지 못해요. 제목 칸에 직접 써 주세요. 사진은 그대로 저장할 수 있어요.', 'info');
+      return;
+    }
+    setCoverStatus('표지에서 책 제목을 찾고 있어요…', 'busy');
+    const ctrl = new AbortController();
+    coverDetectCtrl = ctrl;
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch {} }, COVER_TITLE_TIMEOUT_MS);
+    try {
+      const res = await callGeminiCoverTitle(made.b64, made.mime || 'image/jpeg', ctrl.signal);
+      clearTimeout(timer);
+      if (coverDetectCtrl === ctrl) coverDetectCtrl = null;
+      if (token !== coverToken || !coverOpen || !coverDraft) return;
+      if (res && res.title) {
+        const canAutoFill = coverDraft.mode === 'new' || !coverDraft.autoTitle || isDefaultBookTitle(coverDraft.autoTitle);
+        const cur = String(coverTitleInput.value || '').trim();
+        if (canAutoFill && !coverDraft.titleDirty && (!cur || cur === coverDraft.autoTitle)) {
+          coverTitleInput.value = res.title;
+          coverDraft.autoTitle = res.title;
+          setCoverStatus('표지에서 제목 《' + res.title + '》을(를) 찾았어요. 다르면 고쳐 쓰고 저장하세요.', 'ok');
+        } else {
+          setCoverStatus('표지에서 제목 《' + res.title + '》을(를) 찾았어요. 제목 칸에서 직접 바꿀 수 있어요.', 'ok');
+        }
+      } else {
+        setCoverStatus('표지에서 제목을 찾지 못했어요. 제목 칸에 직접 써 주세요. 사진은 그대로 저장할 수 있어요.', 'warn');
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      if (coverDetectCtrl === ctrl) coverDetectCtrl = null;
+      if (token !== coverToken || !coverOpen) return;
+      if (e && e.name === 'AbortError' && !timedOut) return;
+      const code = e && e.code;
+      const why = timedOut ? '시간이 오래 걸려요' : (code === 'rate_limit' ? '무료 한도를 잠시 넘었어요' : (code === 'auth' ? 'API 키를 확인해 주세요' : '연결하지 못했어요'));
+      setCoverStatus('제목을 자동으로 찾지 못했어요 (' + why + '). 제목 칸에 직접 써 주세요. 사진은 그대로 저장할 수 있어요.', 'warn');
+    }
+  }
+
+  async function saveCoverSheet() {
+    if (!coverDraft || coverSaving) return;
+    const draft = coverDraft;
+    const typed = String(coverTitleInput.value || '').trim().slice(0, 60);
+    const hasCover = !!draft.coverDataUrl;
+
+    if (draft.mode === 'new') {
+      if (!hasCover && !typed) { toast('표지 사진을 찍거나 제목을 써 주세요'); try { coverTitleInput.focus(); } catch {} return; }
+      const title = typed || defaultBookTitle(Date.now());
+      coverSaving = true;
+      let r = null;
+      try {
+        r = await library.createBook({
+          title: title,
+          coverDataUrl: hasCover ? draft.coverDataUrl : '',
+          coverDhash: hasCover ? draft.coverDhash : '',
+          coverW: draft.coverW,
+          coverH: draft.coverH
+        });
+      } catch { r = null; }
+      coverSaving = false;
+      if (!r || !r.ok || !r.book) {
+        setCoverStatus(r && r.quota ? '저장 공간이 부족해 새 책을 저장하지 못했어요. ‘읽은 책’에서 오디오만 비우면 공간이 생겨요.' : '새 책을 저장하지 못했어요. 다시 시도해 주세요.', 'warn');
+        toast('저장하지 못했어요');
+        return;
+      }
+      closeCoverSheet();
+      setCurrentBook(r.book);
+      await refreshLibraryCount();
+      if (sheetOpen) renderLibrary();
+      toast('새 책 《' + r.book.title + '》을 만들었어요');
+      return;
+    }
+
+    // 이미 있는 책의 표지·제목 바꾸기
+    const bookId = draft.bookId;
+    if (!typed) { toast('제목을 비워 둘 수는 없어요'); try { coverTitleInput.focus(); } catch {} return; }
+    const titleChanged = typed !== draft.hadTitle;
+    const coverChanged = hasCover && (draft.coverChanged || !draft.hadCover);
+    if (!titleChanged && !coverChanged) { closeCoverSheet(); return; }
+    const patch = {};
+    if (titleChanged) patch.title = typed;
+    if (coverChanged) {
+      patch.coverDataUrl = draft.coverDataUrl;
+      patch.coverDhash = draft.coverDhash;
+      patch.coverW = draft.coverW;
+      patch.coverH = draft.coverH;
+    }
+    coverSaving = true;
+    let r = null;
+    try { r = await library.setBookCoverAndTitle(bookId, patch); } catch { r = null; }
+    coverSaving = false;
+    if (!r || !r.ok || !r.book) {
+      setCoverStatus(r && r.quota ? '저장 공간이 부족해 표지를 저장하지 못했어요. ‘읽은 책’에서 오디오만 비우면 공간이 생겨요.' : '저장하지 못했어요. 다시 시도해 주세요.', 'warn');
+      toast('저장하지 못했어요');
+      return;
+    }
+    const saved = r.book;
+    if (currentBook && currentBook.id === bookId) currentBook = saved;
+    if (readerBook && readerBook.id === bookId) readerBook = saved;
+    if (badgeState && badgeState.bookId === bookId && titleChanged) { badgeState.bookTitle = saved.title; renderMemBadge(); }
+    closeCoverSheet();
+    renderBookBar();
+    if (sheetOpen && readerBook && readerBook.id === bookId && !libReaderView.hidden) renderReader();
+    toast(titleChanged && coverChanged ? '표지와 제목을 저장했어요' : (titleChanged ? '제목을 바꿨어요' : '표지를 저장했어요'));
   }
 
   async function deleteBookFlow(book) {
@@ -1685,6 +2232,8 @@
     if (!readerBook) return;
     const pages = readerPages;
     readerTitle.textContent = '《' + (readerBook.title || '') + '》';
+    setCoverVisual(readerCoverImg, readerCoverEmoji, readerBook.coverDataUrl, '《' + (readerBook.title || '') + '》 표지');
+    readerEditBtn.textContent = readerBook.coverDataUrl ? '📷 표지·제목' : '📷 표지 등록';
     if (!pages.length) {
       readerProgress.textContent = '0 / 0쪽';
       readerText.textContent = '이 책에는 아직 기억한 쪽이 없어요.';
@@ -1783,14 +2332,38 @@
   libClose.addEventListener('click', closeLibrary);
   curBookTitle.addEventListener('click', async () => {
     if (!currentBook) { toast('책을 읽으면 자동으로 새 책이 만들어져요'); return; }
-    await promptRenameBook(currentBook.id);
-    if (sheetOpen) renderLibrary();
+    await openCoverSheet('edit', currentBook.id);
   });
-  newBookBtn.addEventListener('click', () => {
-    if (!currentBook) { toast('새 책을 준비하고 있어요 — 다음에 읽는 쪽이 첫 쪽이 돼요'); return; }
+  newBookBtn.addEventListener('click', () => { openCoverSheet('new'); });
+
+  // ── 표지·제목 시트 이벤트 ──
+  curBookCover.addEventListener('click', async () => {
+    if (!currentBook) { toast('책을 읽으면 자동으로 새 책이 만들어져요'); return; }
+    await openCoverSheet('edit', currentBook.id);
+  });
+  coverNudgeBtn.addEventListener('click', async () => {
+    if (!currentBook) return;
+    await openCoverSheet('edit', currentBook.id);
+  });
+  coverPickBtn.addEventListener('click', () => { try { coverFileInput.click(); } catch {} });
+  coverFileInput.addEventListener('change', () => {
+    const f = coverFileInput.files && coverFileInput.files[0];
+    if (f) handleCoverFile(f);
+    try { coverFileInput.value = ''; } catch {}
+  });
+  coverShootBtn.addEventListener('click', grabCoverFromVideo);
+  coverCancel.addEventListener('click', closeCoverSheet);
+  coverSave.addEventListener('click', saveCoverSheet);
+  coverSkipBtn.addEventListener('click', () => {
+    closeCoverSheet();
     setCurrentBook(null);
     toast('새 책을 시작해요 — 다음에 읽는 쪽부터 여기에 기억해요');
   });
+  coverModal.addEventListener('click', (e) => { if (e && e.target === coverModal) closeCoverSheet(); });
+  coverTitleInput.addEventListener('input', () => { if (coverDraft) coverDraft.titleDirty = true; });
+  coverTitleInput.addEventListener('keydown', (e) => { if (e && e.key === 'Enter') { e.preventDefault(); saveCoverSheet(); } });
+  readerCover.addEventListener('click', async () => { if (readerBook) await openCoverSheet('edit', readerBook.id); });
+  readerEditBtn.addEventListener('click', async () => { if (readerBook) await openCoverSheet('edit', readerBook.id); });
   aiAgainBtn.addEventListener('click', () => {
     if (!stream || video.readyState < 2 || !video.videoWidth) { toast('카메라가 켜져 있을 때 다시 읽을 수 있어요'); return; }
     unlockAudio();
@@ -2103,7 +2676,7 @@
     if (!stream || video.readyState < 2 || !video.videoWidth) return;
     let cur;
     try { cur = readLuma(); } catch { return; }
-    if (sheetOpen) { prevLuma = cur; return; }   // 책장 화면을 보는 동안에는 자동 촬영·읽기를 쉰다
+    if (sheetOpen || coverOpen) { prevLuma = cur; return; }   // 책장·표지 시트를 보는 동안에는 자동 촬영·읽기를 쉰다
     if (!prevLuma) { prevLuma = cur; return; }
     const diff = meanAbsDiff(cur, prevLuma);
     prevLuma = cur;
@@ -2276,6 +2849,88 @@
     // JSON이 아니면 받은 글을 그대로 본문으로 쓴다 (방어적)
     text = text.replace(/^"+|"+$/g, '').trim();
     return { has_text: !!text, text: text, note: '' };
+  }
+
+  // 표지 제목 응답(JSON) 정리 — 따옴표·책괄호로 감싸 오면 벗기고 앞뒤 공백을 한 칸으로 줄인다.
+  function parseCoverTitleText(raw) {
+    let text = String(raw || '').trim();
+    if (text.startsWith('```')) text = text.replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```$/, '');
+    let obj = null;
+    try { obj = JSON.parse(text); } catch {}
+    if (obj === null) {
+      const s = text.indexOf('{'), e = text.lastIndexOf('}');
+      if (s !== -1 && e > s) { try { obj = JSON.parse(text.slice(s, e + 1)); } catch { obj = null; } }
+    }
+    let title = '';
+    let confidence = '';
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+      title = String(obj.title || '');
+      confidence = String(obj.confidence || '').trim().toLowerCase();
+    } else {
+      title = text.replace(/^"+|"+$/g, '');
+    }
+    title = title.replace(/\s+/g, ' ').trim();
+    for (let k = 0; k < 2; k++) title = title.replace(/^[《〈<「『\["']+|[》〉>」』\]"']+$/g, '').trim();
+    if (title.length > 60) title = title.slice(0, 60).trim();
+    return { title: title, confidence: confidence };
+  }
+
+  // 표지 사진 한 장으로 제목만 묻는 가벼운 Gemini 호출 (본문 OCR과 같은 모델·엔드포인트)
+  async function callGeminiCoverTitle(imageB64, mimeType, signal) {
+    const body = {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inline_data: { mime_type: mimeType, data: imageB64 } },
+            { text: COVER_PROMPT }
+          ]
+        }
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 256,
+        responseMimeType: 'application/json',
+        responseSchema: COVER_RESPONSE_SCHEMA,
+        thinkingConfig: { thinkingBudget: 0 }
+      }
+    };
+
+    let resp;
+    try {
+      resp = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(body),
+        signal: signal,
+        cache: 'no-store'
+      });
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw e;
+      throw apiError('network', '인터넷 연결을 확인해 주세요.');
+    }
+
+    if (resp.status !== 200) {
+      const detail = await geminiErrorDetail(resp);
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+        throw apiError('auth', 'API 키를 확인해 주세요.' + (detail ? ' (' + detail + ')' : ''));
+      }
+      if (resp.status === 429) throw apiError('rate_limit', '무료 한도를 잠시 넘었어요.');
+      throw apiError('upstream', 'Gemini가 응답하지 않았어요. (HTTP ' + resp.status + ')');
+    }
+
+    let data;
+    try { data = await resp.json(); }
+    catch { throw apiError('upstream', '응답을 해석하지 못했어요.'); }
+    const cands = (data && data.candidates) || [];
+    const cand = cands[0] || {};
+    const parts = (cand.content && cand.content.parts) || [];
+    const raw = parts.map((p) => String((p && p.text) || '')).join('').trim();
+    if (!raw) throw apiError('empty', '제목을 찾지 못했어요.');
+    return parseCoverTitleText(raw);
   }
 
   async function callGemini(imageB64, mimeType, signal) {
@@ -2457,6 +3112,26 @@
       await handleMemoryHit(match, frame, reason);
       updateButtons();
       return;
+    }
+
+    // ①-b 기억한 책의 표지 사진과 같은 장면이면 — 그 책으로 바꿔 주고, 표지에 대해 OCR을 부르지는 않는다.
+    if (!o.forceAi) {
+      let coverMatch = null;
+      try { coverMatch = await library.findByCoverDhash(frame.phash, { maxDist: MEM_MATCH_DIST }); } catch { coverMatch = null; }
+      if (coverMatch && coverMatch.book) {
+        const cb = coverMatch.book;
+        const same = currentBook && currentBook.id === cb.id;
+        lastPhash = frame.phash;
+        lastMemoryMatch = null;
+        if (!same) {
+          setCurrentBook(cb);
+          toast('《' + cb.title + '》 표지구나 — 이어서 읽을게요');
+        }
+        busy = false;
+        setStatus('watch', '《' + cb.title + '》 표지예요 — 쪽을 펼쳐 비춰 주세요');
+        updateButtons();
+        return;
+      }
     }
 
     // ② 키가 없으면 데모 모드 → 키 설정 상자를 열어 안내
